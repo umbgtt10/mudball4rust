@@ -1,0 +1,16 @@
+[package]
+name = "mudball4rust-core"
+description = "The judgement behind cargo-mudball4rust: the cycles in a Rust crate's module graph and how entangled the graph is, from the dependency graph alone. In development: this release reserves the name."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+readme = "../README.md"
+keywords = ["dependencies", "cycles", "architecture", "static-analysis", "ci"]
+categories = ["development-tools"]
+
+[lib]
+name = "mudball4rust"
+path = "src/lib.rs"

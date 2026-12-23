@@ -1,0 +1,12 @@
+[workspace]
+resolver = "2"
+members = ["core", "cli"]
+
+# One version for every member: the published crates release together.
+[workspace.package]
+version = "0.0.1"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+repository = "https://github.com/umbgtt10/mudball4rust"
+authors = ["Umberto Gotti <umberto.gotti@umbertogotti.dev>"]

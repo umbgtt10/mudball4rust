@@ -1,0 +1,12 @@
+[package]
+name = "cargo-mudball4rust"
+description = "A cargo subcommand that keeps a Rust workspace from becoming a big ball of mud: it refuses cycles between a crate's modules and measures how entangled each crate's module graph is. In development: this release reserves the name."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+readme = "../README.md"
+keywords = ["cargo-subcommand", "dependencies", "cycles", "architecture", "ci"]
+categories = ["development-tools::cargo-plugins", "development-tools"]
