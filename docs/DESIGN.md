@@ -1,6 +1,6 @@
 # mudball4rust -- design
 
-- **Status:** Proposed. Section 3 is the owner's; decisions M1 to M6 (section 14) are open for the owner.
+- **Status:** Proposed. Section 3 is the owner's; decisions M1 to M7 (section 14) are open for the owner.
 - **Date:** 2026-12-23
 
 ## 1. What it guards against
@@ -176,6 +176,33 @@ a reason. The owner's "at every level" holds: a new loop fails -- a production c
 deployment, say -- while the fixtures and contracts loops are allowed by name. The direction between crates stays the
 boundary gates'.
 
+## 9a. The same rule between crates
+
+The folder rule applies one scale up, to a workspace's crates: each normal or build dependency between two members is
+judged at the lowest folder holding both crates' folders, between that folder's entries. No folder's entries depend
+on each other in a loop -- `protocol/adapters/` and `protocol/bookkeepers/` may not depend on each other both ways,
+even where no two crates loop -- and a crate nested inside another crate's folder never depends on the enclosing
+crate. Dev-dependencies are not judged here: they go through section 9's declared loops, or the deliberate ones would
+loop every workspace's folders.
+
+Measured over the three workspaces' manifests (2026-12-23):
+
+| | platform | protocol A | protocol B |
+|---|---|---|---|
+| crates | 26 | 41 | 32 |
+| normal and build dependencies between them | 45 | 224 | 95 |
+| folders whose entries loop, normal and build only | 0 | 0 | 1 |
+| the same, dev-dependencies included | 1 | 3 | 1 |
+
+Protocol B's one loop is a real inconsistency: in `protocol/`, a bookkeeper depends on an infrastructure adapter,
+while two signing adapters depend on a bookkeeper whose port they implement. Cargo accepts it, and so does the
+workspace's boundary gate, whose rules are declared per crate rather than per folder. The fix is a burn-down's:
+the adapter the bookkeeper uses moves to a folder of its own below both, or what the bookkeeper takes from it moves.
+
+The boundary gates stay: they declare what folders cannot say -- that bookkeepers never depend on each other at all,
+that no crate carries a protocol's name, which layers are `no_std`. The folder rule adds the direction the folders
+imply, with nothing to declare.
+
 ## 10. Measuring the graph
 
 - **NCCD per crate, held to a ratchet.** The normalised cumulative component dependency (Lakos): over the crate's
@@ -247,6 +274,9 @@ The family's shape: a technology-free core and a shell.
   baseline starts empty; the protocol workspaces baselined, then burned down in batches of their own with no behaviour
   change, protocol A's largest loop first. Recommended.
 
+- **M7. The folder rule between a workspace's crates too** (section 9a), on normal and build dependencies, against the
+  same baseline. Recommended.
+
 ## 15. How it is built
 
 Slices, each gated on its own; a plan with each slice's tests follows the owner's decisions.
@@ -263,4 +293,4 @@ Slices, each gated on its own; a plan with each slice's tests follows the owner'
 - **Declared direction rules beyond the folder tree** -- grout4rust's, where the family's design rules live.
 - **A line in each commit message** beside grip and braintax.
 - **A drawing of each folder's DAG** (Graphviz or Mermaid).
-- **Rules between crates:** the boundary gates already hold them.
+- **Declared rules between crates:** the boundary gates hold them.

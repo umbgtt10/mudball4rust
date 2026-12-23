@@ -18,7 +18,9 @@ pieces in a folder under the file that composes them.
 Each import between two files of a crate is judged at the lowest folder holding both, between the two entries of that
 folder -- one of its own files or one of its subfolders -- that contain them. At that folder, its own files may import
 its subfolders; a subfolder never imports the folder's own files; and entries of one kind import each other one way
-only. `lib.rs` and `mod.rs` are not judged. The gate refuses every offence beyond a recorded baseline.
+only. `lib.rs` and `mod.rs` are not judged. The same rule judges each normal or build dependency between a
+workspace's crates, at the lowest folder holding both crates' folders. The gate refuses every offence beyond a
+recorded baseline.
 
 ## Forcing constraints / Evidence
 
@@ -32,6 +34,8 @@ only. `lib.rs` and `mod.rs` are not judged. The gate refuses every offence beyon
 - **No loop at any folder means no loop between files**, so the rule replaces a cycle ban rather than adding a second
   rule beside it.
 - **It needs no declaration:** the folder tree is the declaration.
+- **Between crates it finds what per-crate rules miss:** over the three workspaces' manifests, one folder loop in
+  protocol B -- a bookkeeper on an adapter, adapters on a bookkeeper -- which Cargo and the boundary gate both accept.
 
 ## Rejected alternatives
 
