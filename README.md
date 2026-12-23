@@ -6,12 +6,18 @@ everywhere. Cargo refuses a cycle between crates' normal dependencies, but the
 compiler never refuses one between the modules of a crate, and a dev-dependency
 lets crates loop as well.
 
-It will refuse every cycle between the modules of a crate beyond a recorded
-baseline, naming the imports that close each one so it can be broken without a
-search; report the loops between crates that run through dev-dependencies; and
-measure how entangled each crate's module graph is -- how much of the crate each
-module reaches, against a balanced tree of the same size -- held to a ratchet, so
-that a change may untangle a crate but not tangle it further.
+It will judge every import between the files of a crate at the lowest folder
+holding both: a subfolder never imports its parent folder's own files, and no
+folder's entries import each other in a loop -- so every folder reads as a
+small DAG, and no cycle between modules can form. It will refuse a loop between
+crates through dev-dependencies unless it is declared, and measure how
+entangled each crate's module graph is -- how much of the crate each module
+reaches, against a balanced tree of the same size -- held to a ratchet, so that
+a change may untangle a crate but not tangle it further. Each offence beyond a
+recorded baseline is refused, with the imports that make it named.
+
+The design is [`docs/DESIGN.md`](docs/DESIGN.md), proposed on 2026-12-23, with
+its decisions in [`docs/ADRs/`](docs/ADRs/README.md).
 
 **In development.** This release reserves the names: `cargo-mudball4rust`, the
 subcommand, and `mudball4rust-core`, the library it will be built from. Neither
