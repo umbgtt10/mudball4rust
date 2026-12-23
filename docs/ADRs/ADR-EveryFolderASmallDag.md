@@ -18,8 +18,8 @@ pieces in a folder under the file that composes them.
 Each import between two files of a crate is judged at the lowest folder holding both, between the two entries of that
 folder -- one of its own files or one of its subfolders -- that contain them. At that folder, its own files may import
 its subfolders; a subfolder never imports the folder's own files; and entries of one kind import each other one way
-only. `lib.rs` and `mod.rs` are not judged. The same rule judges each normal or build dependency between a
-workspace's crates, at the lowest folder holding both crates' folders. The gate refuses every offence beyond a
+only. `lib.rs` and `mod.rs` are not judged. The same rule judges each dependency between a workspace's crates --
+normal, build or dev -- at the lowest folder holding both crates' folders. The gate refuses every offence beyond a
 recorded baseline.
 
 ## Forcing constraints / Evidence

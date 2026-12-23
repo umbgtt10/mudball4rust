@@ -3,12 +3,12 @@
 ## Meaning
 
 `mudball4rust` is a `cargo` subcommand that keeps a Rust workspace from turning
-into a **big ball of mud**. It judges every import between the files of a
-crate at the lowest folder holding both: a subfolder never imports its
-parent's own files, and no folder's entries import each other in a loop -- so
-every folder is a small DAG and no module loop can form. It refuses a loop
-between crates through dev-dependencies unless declared, and holds each
-crate's entanglement (NCCD) to a ratchet.
+into a **big ball of mud**. It holds every dependency -- between the files of a
+crate and between a workspace's crates, dev-dependencies included -- to one
+strict DAG that follows the folder tree: each is judged at the lowest folder
+holding both ends, a subfolder never depends on its parent's own files, and no
+folder's entries depend on each other in a loop. It ranks the DAGs by NCCD,
+each crate's and the workspace's held to a ratchet.
 
 The repository is a workspace. `core/` publishes as `mudball4rust-core`,
 library `mudball4rust`: the graph, the projection, the components, the
@@ -16,7 +16,7 @@ figures, the baseline -- `no_std`, safe, free of every technology. `cli/`
 publishes as `cargo-mudball4rust`: the command line, `cargo metadata`, the syn
 reader and the reports.
 
-`docs/DESIGN.md` is the design, proposed on 2026-12-23, its decisions M1 to M7
+`docs/DESIGN.md` is the design, proposed on 2026-12-23, its decisions M1 to M8
 open for the owner; `docs/ADRs/` holds the decisions and what forced them.
 Read both before changing anything. Nothing is built before the owner settles
 the open decisions.

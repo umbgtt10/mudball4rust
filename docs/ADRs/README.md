@@ -5,7 +5,7 @@ these say why each is the way it is.
 
 | ADR | status | decides |
 |---|---|---|
-| [ADR-EveryFolderASmallDag](ADR-EveryFolderASmallDag.md) | Proposed | an import judged at the lowest folder holding both files: subfolders never import their parent's files, no loop among a folder's entries |
-| [ADR-DevLoopsDeclared](ADR-DevLoopsDeclared.md) | Proposed | a loop between crates through dev-dependencies refused unless declared |
-| [ADR-EntanglementAsARatchet](ADR-EntanglementAsARatchet.md) | Proposed | each crate's NCCD gated as a ratchet; propagation cost and Martin's metrics reported |
+| [ADR-EveryFolderASmallDag](ADR-EveryFolderASmallDag.md) | Proposed | every dependency judged at the lowest folder holding both ends: subfolders never import their parent's files, no loop among a folder's entries, files and crates alike |
+| [ADR-DevDependenciesInTheDag](ADR-DevDependenciesInTheDag.md) | Proposed | dev-dependencies judged like every other: every loop refused, test support below what it tests |
+| [ADR-NccdRanksTheDags](ADR-NccdRanksTheDags.md) | Proposed | NCCD ranks the DAGs, per crate and per workspace, gated as a ratchet |
 | [ADR-SyntaxNotAnIndex](ADR-SyntaxNotAnIndex.md) | Proposed | the graph read from the `use` lines with syn, not from rust-analyzer's index |
