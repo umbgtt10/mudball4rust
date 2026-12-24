@@ -12,6 +12,7 @@ use mudball4rust_cli::check::what_if::edit_resolution::EditResolution;
 use mudball4rust_cli::check::what_if::proposed_edit::ProposedEdit;
 use mudball4rust_cli::failures::run_failure::RunFailure;
 use mudball4rust_cli::workspace::metadata_source::MetadataSource;
+use mudball4rust_cli::workspace::shown_path::ShownPath;
 use mudball4rust_cli::workspace::source_tree::SourceTree;
 use mudball4rust_cli::workspace::workspace_read::WorkspaceRead;
 use mudball4rust_cli::workspace::workspace_reader::WorkspaceReader;
@@ -57,12 +58,12 @@ impl SourceTree for OneFileTree {
     }
 
     fn read(&self, file: &Path) -> Result<String, RunFailure> {
-        match file.to_str() {
-            Some("/w/one/src/a.rs") => Ok(String::from(
+        match ShownPath::new(file).text().as_str() {
+            "/w/one/src/a.rs" => Ok(String::from(
                 "use crate::b::B;\npub fn f() -> B { B }\npub fn g() {}\n",
             )),
             _ => Err(RunFailure::Unreadable {
-                path: file.display().to_string(),
+                path: ShownPath::new(file).text(),
                 reason: String::from("absent"),
             }),
         }

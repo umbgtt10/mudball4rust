@@ -8,6 +8,7 @@ use mudball4rust_cli::command::what_if_run::WhatIfRun;
 use mudball4rust_cli::failures::run_failure::RunFailure;
 use mudball4rust_cli::workspace::metadata_source::MetadataSource;
 use mudball4rust_cli::workspace::settings_store::SettingsStore;
+use mudball4rust_cli::workspace::shown_path::ShownPath;
 use mudball4rust_cli::workspace::source_tree::SourceTree;
 use mudball4rust_cli::workspace::workspace_reader::WorkspaceReader;
 use serde_json::Value;
@@ -68,14 +69,14 @@ impl SettingsStore for MemorySettings {
         Ok(self
             .files
             .borrow()
-            .get(&file.display().to_string())
+            .get(&ShownPath::new(file).text())
             .cloned())
     }
 
     fn write(&self, file: &Path, text: &str) -> Result<(), RunFailure> {
         self.files
             .borrow_mut()
-            .insert(file.display().to_string(), String::from(text));
+            .insert(ShownPath::new(file).text(), String::from(text));
         Ok(())
     }
 }
@@ -88,7 +89,7 @@ impl SourceTree for MemoryTree {
     }
 
     fn read(&self, file: &Path) -> Result<String, RunFailure> {
-        let path = file.display().to_string();
+        let path = ShownPath::new(file).text();
         FILES
             .iter()
             .find(|(name, _)| path == format!("/w/one/src/{name}"))

@@ -7,6 +7,7 @@ use mudball4rust_cli::command::invocation::Invocation;
 use mudball4rust_cli::failures::run_failure::RunFailure;
 use mudball4rust_cli::workspace::metadata_source::MetadataSource;
 use mudball4rust_cli::workspace::settings_store::SettingsStore;
+use mudball4rust_cli::workspace::shown_path::ShownPath;
 use mudball4rust_cli::workspace::source_tree::SourceTree;
 use mudball4rust_cli::workspace::workspace_reader::WorkspaceReader;
 use serde_json::Value;
@@ -83,7 +84,7 @@ struct MemorySettings {
 
 impl SettingsStore for MemorySettings {
     fn text(&self, file: &Path) -> Result<Option<String>, RunFailure> {
-        let path = file.display().to_string();
+        let path = ShownPath::new(file).text();
         match self.files.borrow().get(&path).cloned() {
             Some(text) if text == REFUSED => Err(RunFailure::Unreadable {
                 path,
@@ -94,7 +95,7 @@ impl SettingsStore for MemorySettings {
     }
 
     fn write(&self, file: &Path, text: &str) -> Result<(), RunFailure> {
-        let path = file.display().to_string();
+        let path = ShownPath::new(file).text();
         let refused = self
             .files
             .borrow()

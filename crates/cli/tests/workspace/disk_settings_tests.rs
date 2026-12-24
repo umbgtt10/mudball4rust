@@ -32,7 +32,10 @@ fn text_of_a_folder_fails_naming_it() {
     let failure = settings.text(&folder);
 
     // Assert
-    assert!(matches!(failure, Err(RunFailure::Unreadable { .. })));
+    assert!(
+        matches!(failure, Err(RunFailure::Unreadable { .. })),
+        "{failure:?}"
+    );
 }
 
 #[test]

@@ -7,6 +7,7 @@ use mudball4rust::graph::dependency_kind::DependencyKind;
 use mudball4rust_cli::failures::run_failure::RunFailure;
 use mudball4rust_cli::reading::named_import::NamedImport;
 use mudball4rust_cli::workspace::metadata_source::MetadataSource;
+use mudball4rust_cli::workspace::shown_path::ShownPath;
 use mudball4rust_cli::workspace::source_tree::SourceTree;
 use mudball4rust_cli::workspace::workspace_reader::WorkspaceReader;
 use serde_json::Value;
@@ -27,7 +28,7 @@ impl SourceTree for FailingTree {
         match self.listing {
             true => Ok(vec![String::from("lib.rs")]),
             false => Err(RunFailure::Unreadable {
-                path: folder.display().to_string(),
+                path: ShownPath::new(folder).text(),
                 reason: String::from("unlisted"),
             }),
         }
@@ -35,7 +36,7 @@ impl SourceTree for FailingTree {
 
     fn read(&self, file: &Path) -> Result<String, RunFailure> {
         Err(RunFailure::Unreadable {
-            path: file.display().to_string(),
+            path: ShownPath::new(file).text(),
             reason: String::from("unread"),
         })
     }
@@ -57,7 +58,7 @@ struct MemoryTree {
 
 impl SourceTree for MemoryTree {
     fn files(&self, folder: &Path) -> Result<Vec<String>, RunFailure> {
-        let prefix = format!("{}/", folder.display());
+        let prefix = format!("{}/", ShownPath::new(folder).text());
         Ok(self
             .files
             .keys()
@@ -66,7 +67,7 @@ impl SourceTree for MemoryTree {
     }
 
     fn read(&self, file: &Path) -> Result<String, RunFailure> {
-        let path = file.display().to_string();
+        let path = ShownPath::new(file).text();
         self.files
             .get(&path)
             .cloned()

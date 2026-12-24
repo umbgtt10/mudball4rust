@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 use crate::failures::run_failure::RunFailure;
+use crate::workspace::shown_path::ShownPath;
 use crate::workspace::source_tree::SourceTree;
 use std::fs::read_dir;
 use std::fs::read_to_string;
@@ -19,7 +20,7 @@ impl SourceTree for DiskTree {
         let mut files = Vec::new();
         while let Some(current) = pending.pop() {
             let entries = read_dir(&current).map_err(|error| RunFailure::Unreadable {
-                path: current.display().to_string(),
+                path: ShownPath::new(&current).text(),
                 reason: error.to_string(),
             })?;
             for path in entries.flatten().map(|entry| entry.path()) {
@@ -44,7 +45,7 @@ impl SourceTree for DiskTree {
 
     fn read(&self, file: &Path) -> Result<String, RunFailure> {
         read_to_string(file).map_err(|error| RunFailure::Unreadable {
-            path: file.display().to_string(),
+            path: ShownPath::new(file).text(),
             reason: error.to_string(),
         })
     }
