@@ -12,4 +12,5 @@ pub enum RunFailure {
     Unwritable { path: String, reason: String },
     Config { reason: String },
     Baseline { reason: String },
+    Edit { reason: String },
 }

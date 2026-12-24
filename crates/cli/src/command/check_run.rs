@@ -2,15 +2,16 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use crate::check::baseline_reading::BaselineReading;
-use crate::check::baseline_writing::BaselineWriting;
-use crate::check::json_report::JsonReport;
-use crate::check::text_report::TextReport;
-use crate::check::workspace_check::WorkspaceCheck;
-use crate::check::workspace_measure::WorkspaceMeasure;
+use crate::check::baseline::baseline_reading::BaselineReading;
+use crate::check::baseline::baseline_writing::BaselineWriting;
+use crate::check::measures::workspace_check::WorkspaceCheck;
+use crate::check::measures::workspace_measure::WorkspaceMeasure;
+use crate::check::reports::json_report::JsonReport;
+use crate::check::reports::text_report::TextReport;
 use crate::command::failure_text::FailureText;
 use crate::command::invocation::Invocation;
 use crate::command::outcome::Outcome;
+use crate::command::what_if_run::WhatIfRun;
 use crate::failures::run_failure::RunFailure;
 use crate::workspace::exclusions::Exclusions;
 use crate::workspace::settings_store::SettingsStore;
@@ -49,6 +50,9 @@ impl CheckRun {
         let folder = invocation.manifest.parent().unwrap_or(Path::new(""));
         let excluded = Exclusions::new(self.settings.text(&folder.join(CONFIG))?).patterns()?;
         let workspace = self.reader.read(&invocation.manifest, &excluded)?;
+        if !invocation.edits.is_empty() {
+            return WhatIfRun::new(&workspace, &self.reader).outcome(invocation);
+        }
         let findings = WorkspaceCheck::new(&workspace).findings();
         let figures = WorkspaceMeasure::new(&workspace).figures();
         if invocation.write_baseline {

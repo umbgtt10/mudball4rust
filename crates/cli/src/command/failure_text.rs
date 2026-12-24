@@ -25,6 +25,7 @@ impl<'a> FailureText<'a> {
             }
             RunFailure::Config { reason } => format!("mudball4rust.toml: {reason}"),
             RunFailure::Baseline { reason } => format!("mudball4rust-baseline.json: {reason}"),
+            RunFailure::Edit { reason } => format!("what-if: {reason}"),
         };
         format!("mudball4rust: {reason}\n")
     }

@@ -57,6 +57,7 @@ fn check(
         manifest: PathBuf::from("/w/Cargo.toml"),
         json,
         write_baseline,
+        edits: Vec::new(),
     });
     (outcome.code, outcome.text, stored)
 }
@@ -211,6 +212,7 @@ fn check_of_a_workspace_that_does_not_build_its_metadata_exits_one() {
         manifest: PathBuf::from("/w/Cargo.toml"),
         json: false,
         write_baseline: false,
+        edits: Vec::new(),
     });
 
     // Assert

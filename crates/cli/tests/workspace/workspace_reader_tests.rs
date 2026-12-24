@@ -5,6 +5,7 @@
 use mudball4rust::graph::dependency::Dependency;
 use mudball4rust::graph::dependency_kind::DependencyKind;
 use mudball4rust_cli::failures::run_failure::RunFailure;
+use mudball4rust_cli::reading::named_import::NamedImport;
 use mudball4rust_cli::workspace::metadata_source::MetadataSource;
 use mudball4rust_cli::workspace::source_tree::SourceTree;
 use mudball4rust_cli::workspace::workspace_reader::WorkspaceReader;
@@ -254,4 +255,88 @@ fn read_of_a_workspace_links_its_members_by_every_kind_of_dependency() {
     assert_eq!(read.crates.weights, vec![3, 1, 0]);
     assert_eq!(read.files[2].nodes, Vec::<String>::new());
     assert_eq!(read.counts[1].traits, 1);
+}
+
+#[test]
+fn read_of_a_workspace_names_its_root_and_each_crate_s_source_folder() {
+    // Arrange
+    let workspace = reader(Ok(metadata().to_string()));
+    let excluded = [String::from("/generated/")];
+
+    // Act
+    let read = workspace
+        .read(Path::new("/w/Cargo.toml"), &excluded)
+        .expect("every kept file parses");
+
+    // Assert
+    assert_eq!(read.root, "/w");
+    assert_eq!(
+        read.sources,
+        vec![
+            String::from("one/src"),
+            String::from("two/src"),
+            String::new()
+        ]
+    );
+}
+
+#[test]
+fn uses_of_a_file_read_it_from_its_crate_s_source_folder() {
+    // Arrange
+    let workspace = reader(Ok(metadata().to_string()));
+    let read = workspace
+        .read(Path::new("/w/Cargo.toml"), &[String::from("/generated/")])
+        .expect("every kept file parses");
+
+    // Act
+    let uses = workspace.uses(&read, 0, "a.rs").expect("a.rs parses");
+
+    // Assert
+    assert_eq!(
+        uses.imports,
+        vec![NamedImport {
+            name: String::from("B"),
+            node: String::from("b.rs"),
+        }]
+    );
+    assert_eq!(uses.functions.len(), 2);
+}
+
+#[test]
+fn uses_of_a_file_that_cannot_be_read_fails_naming_it() {
+    // Arrange
+    let workspace = reader(Ok(metadata().to_string()));
+    let read = workspace
+        .read(Path::new("/w/Cargo.toml"), &[String::from("/generated/")])
+        .expect("every kept file parses");
+
+    // Act
+    let failure = workspace.uses(&read, 0, "gone.rs");
+
+    // Assert
+    assert_eq!(
+        failure,
+        Err(RunFailure::Unreadable {
+            path: String::from("/w/one/src/gone.rs"),
+            reason: String::from("absent"),
+        })
+    );
+}
+
+#[test]
+fn uses_of_a_file_that_does_not_parse_fails_naming_it() {
+    // Arrange
+    let workspace = reader(Ok(metadata().to_string()));
+    let read = workspace
+        .read(Path::new("/w/Cargo.toml"), &[String::from("/generated/")])
+        .expect("every kept file parses");
+
+    // Act
+    let failure = workspace.uses(&read, 0, "generated/c.rs");
+
+    // Assert
+    assert!(matches!(
+        failure,
+        Err(RunFailure::Unparsable { path, .. }) if path == "one/src/generated/c.rs"
+    ));
 }

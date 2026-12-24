@@ -8,3 +8,4 @@ pub mod cli;
 pub mod failure_text;
 pub mod invocation;
 pub mod outcome;
+pub mod what_if_run;

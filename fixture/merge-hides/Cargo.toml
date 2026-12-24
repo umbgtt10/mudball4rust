@@ -1,0 +1,7 @@
+# A chain of three files, x -> y -> z: clean. Merging y and z lowers NCCD over
+# files and raises it weighted by functions -- the merge M10 refuses to reward.
+[package]
+name = "merge-hides"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true

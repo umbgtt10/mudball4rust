@@ -2,10 +2,12 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
+use serde_json::Value;
+use serde_json::from_slice;
 use std::path::Path;
 use validation::fixture::Fixture;
 
-const CASES: [&str; 12] = [
+const CASES: [&str; 13] = [
     "cfg-loop",
     "clean-tree",
     "crate-folders-left-down",
@@ -17,6 +19,7 @@ const CASES: [&str; 12] = [
     "file-loop",
     "folder-loop",
     "glob-import",
+    "merge-hides",
     "parent-import",
 ];
 
@@ -29,7 +32,7 @@ fn fixture() -> Fixture {
 }
 
 fn report() -> String {
-    let output = fixture().run().expect("cargo runs");
+    let output = fixture().run(&[]).expect("cargo runs");
     assert_eq!(output.status.code(), Some(2), "the fixture holds offences");
     String::from_utf8_lossy(&output.stdout).into_owned()
 }
@@ -51,6 +54,35 @@ fn metadata_of_the_fixture_lists_every_case_member() {
         .collect();
     names.sort_unstable();
     assert_eq!(names, CASES);
+}
+
+#[test]
+fn run_of_what_if_merging_two_files_of_a_chain_lowers_the_figure_over_files_but_raises_the_weighted_one()
+ {
+    // Arrange
+    let fixture = fixture();
+    let words = [
+        "what-if",
+        "--json",
+        "--merge",
+        "merge-hides:y.rs",
+        "merge-hides:z.rs",
+    ];
+
+    // Act
+    let output = fixture.run(&words).expect("cargo runs");
+
+    // Assert
+    let report: Value = from_slice(&output.stdout).expect("the report is JSON");
+    let figures = report["figures"].as_array().cloned().unwrap_or_default();
+    let chain = figures
+        .iter()
+        .find(|figure| figure["scope"] == "merge-hides")
+        .cloned()
+        .unwrap_or_default();
+    assert_eq!(output.status.code(), Some(2));
+    assert!(chain["files"]["after"].as_f64() < chain["files"]["before"].as_f64());
+    assert!(chain["weighted"]["after"].as_f64() > chain["weighted"]["before"].as_f64());
 }
 
 #[test]

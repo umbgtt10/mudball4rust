@@ -46,7 +46,7 @@ impl Fixture {
         })
     }
 
-    pub fn run(&self) -> Result<Output, FixtureFailure> {
+    pub fn run(&self, arguments: &[&str]) -> Result<Output, FixtureFailure> {
         Command::new(&self.cargo)
             .args([
                 "run",
@@ -63,6 +63,7 @@ impl Fixture {
             )
             .args(["--", "mudball4rust", "--manifest-path"])
             .arg(self.manifest())
+            .args(arguments)
             .output()
             .map_err(|error| FixtureFailure::Launch {
                 reason: error.to_string(),

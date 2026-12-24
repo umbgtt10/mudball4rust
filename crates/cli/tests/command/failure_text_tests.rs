@@ -33,6 +33,9 @@ fn text_of_each_failure_says_what_could_not_run() {
         RunFailure::Baseline {
             reason: String::from("version 2"),
         },
+        RunFailure::Edit {
+            reason: String::from("b.rs does not import a.rs"),
+        },
     ];
 
     // Act
@@ -52,6 +55,7 @@ fn text_of_each_failure_says_what_could_not_run() {
             String::from("mudball4rust: baseline.json cannot be written: read-only\n"),
             String::from("mudball4rust: mudball4rust.toml: unknown key\n"),
             String::from("mudball4rust: mudball4rust-baseline.json: version 2\n"),
+            String::from("mudball4rust: what-if: b.rs does not import a.rs\n"),
         ]
     );
 }

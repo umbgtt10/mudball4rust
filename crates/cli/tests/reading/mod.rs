@@ -3,7 +3,9 @@
 // SPDX-License-Identifier: MIT
 
 mod crate_sources_tests;
+mod ident_collector_tests;
 mod item_counter_tests;
+mod macro_idents_tests;
 mod module_map_tests;
 mod source_file_tests;
 mod use_paths_tests;

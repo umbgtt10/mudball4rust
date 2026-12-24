@@ -4,9 +4,14 @@
 
 pub mod crate_read;
 pub mod crate_sources;
+pub mod file_uses;
+pub mod function_use;
+pub mod ident_collector;
 pub mod item_counter;
 pub mod item_counts;
+pub mod macro_idents;
 pub mod module_map;
+pub mod named_import;
 pub mod source_file;
 pub mod source_text;
 pub mod use_paths;
