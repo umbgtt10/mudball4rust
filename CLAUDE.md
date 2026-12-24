@@ -19,9 +19,9 @@ subcommand over `fixture/`, a workspace of its own holding one case each;
 `xtask/` runs the gates.
 
 `docs/DESIGN.md` is the design, proposed on 2026-12-23 and settled on
-2026-12-24 -- decisions M1 to M10; M11, the seams inside a file, is a tool of
-its own and open -- and `docs/PLAN.md` the slices that build it, each with its
-tests; `docs/ADRs/` holds the decisions and what forced them. Read them before
+2026-12-24 -- decisions M1 to M10 -- and `docs/PLAN.md` the slices that build
+it, each with its tests; `docs/ADRs/` holds the decisions and what forced them,
+and `docs/OPEN_POINTS.md` what is still open, M11 among it. Read them before
 changing anything.
 
 ## Boundary Rule
