@@ -15,6 +15,7 @@ members = [
     "file-loop",
     "folder-loop",
     "glob-import",
+    "merge-hides",
     "parent-import",
 ]
 

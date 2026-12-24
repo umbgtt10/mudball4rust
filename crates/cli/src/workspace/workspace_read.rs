@@ -10,7 +10,9 @@ use mudball4rust::graph::dependency_graph::DependencyGraph;
 // files' graph, in the same order.
 #[derive(Clone, Debug, PartialEq)]
 pub struct WorkspaceRead {
+    pub root: String,
     pub names: Vec<String>,
+    pub sources: Vec<String>,
     pub crates: DependencyGraph,
     pub counts: Vec<TypeCount>,
     pub files: Vec<DependencyGraph>,

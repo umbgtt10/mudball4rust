@@ -5,6 +5,9 @@
 use crate::failures::run_failure::RunFailure;
 use crate::reading::crate_read::CrateRead;
 use crate::reading::crate_sources::CrateSources;
+use crate::reading::file_uses::FileUses;
+use crate::reading::module_map::ModuleMap;
+use crate::reading::source_file::SourceFile;
 use crate::reading::source_text::SourceText;
 use crate::workspace::layout_reading::LayoutReading;
 use crate::workspace::member::Member;
@@ -70,10 +73,30 @@ impl WorkspaceReader {
                     .collect(),
                 dependencies: dependencies.into_iter().collect(),
             },
+            root: layout.root.display().to_string(),
             names,
+            sources: members
+                .iter()
+                .map(|member| member.source.clone().unwrap_or_default())
+                .collect(),
             counts: reads.iter().map(|read| read.counts).collect(),
             files: reads.into_iter().map(|read| read.graph).collect(),
         })
+    }
+
+    pub fn uses(
+        &self,
+        workspace: &WorkspaceRead,
+        member: usize,
+        node: &str,
+    ) -> Result<FileUses, RunFailure> {
+        let source = &workspace.sources[member];
+        let text = self
+            .tree
+            .read(&Path::new(&workspace.root).join(source).join(node))?;
+        let map = ModuleMap::new(&workspace.files[member].nodes);
+        let source_file = SourceFile::parse(&format!("{source}/{node}"), &text)?;
+        Ok(source_file.uses(&map.module_of(node), &map))
     }
 
     fn crate_read(

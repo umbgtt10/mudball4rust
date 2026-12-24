@@ -7,6 +7,7 @@ name = "cargo-mudball4rust"
 version = "0.0.1"
 dependencies = [
  "mudball4rust-core",
+ "proc-macro2",
  "serde_json",
  "syn",
  "toml",

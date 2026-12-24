@@ -4,6 +4,8 @@
 
 use mudball4rust_cli::failures::run_failure::RunFailure;
 use mudball4rust_cli::reading::item_counts::ItemCounts;
+use mudball4rust_cli::reading::module_map::ModuleMap;
+use mudball4rust_cli::reading::named_import::NamedImport;
 use mudball4rust_cli::reading::source_file::SourceFile;
 
 fn paths(paths: &[&[&str]]) -> Vec<Vec<String>> {
@@ -161,4 +163,46 @@ fn read_of_an_import_inside_an_inline_module_resolves_super_from_it() {
 
     // Assert
     assert_eq!(read, paths(&[&["b", "B"]]));
+}
+
+#[test]
+fn uses_of_a_file_name_each_import_of_one_of_its_crate_s_files_by_its_last_segment() {
+    // Arrange
+    let source = SourceFile::parse(
+        "x/hub.rs",
+        concat!(
+            "use crate::b::Bee;\nuse super::c::{Cat, d::Dog};\nuse std::fmt::Debug;\n",
+            "use crate::Root;\nuse crate::{self};\npub fn f() {}\n",
+        ),
+    )
+    .expect("the text is Rust");
+    let map = ModuleMap::new(&[
+        String::from("b.rs"),
+        String::from("x/c.rs"),
+        String::from("x/c/d.rs"),
+        String::from("x/hub.rs"),
+    ]);
+
+    // Act
+    let uses = source.uses(&map.module_of("x/hub.rs"), &map);
+
+    // Assert
+    assert_eq!(
+        uses.imports,
+        vec![
+            NamedImport {
+                name: String::from("Bee"),
+                node: String::from("b.rs"),
+            },
+            NamedImport {
+                name: String::from("Cat"),
+                node: String::from("x/c.rs"),
+            },
+            NamedImport {
+                name: String::from("Dog"),
+                node: String::from("x/c/d.rs"),
+            },
+        ]
+    );
+    assert_eq!(uses.functions.len(), 1);
 }

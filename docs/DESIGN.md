@@ -398,6 +398,13 @@ no file: an import removed (`--without <file> <file>`), a file moved (`--move <f
 (`--merge <file> <file>`), a file split by named functions (`--split <file> <function>...`). It prints the figures
 before and after, the offences the move adds or removes, and the loops it opens or closes.
 
+A file is named `<crate>:<path>`, its path below the crate's source folder as the JSON report names it; a folder of
+`--move` is a path below the same folder, `.` for the folder itself. Moves apply in the order given, so a later move
+can name what an earlier one made. A split's functions go to `<file>_split.rs` beside the file, with the imports only
+they mention; the part depends on the file where its functions mention a function, an item or a shared field the
+file keeps, and the file on the part where the rest mentions a function the part took; imports into the file stay on
+it. The what-if exits 2 when the moves add an offence or raise a figure, 0 otherwise, and 1 when it cannot score them.
+
 ### The agent's loop
 
 What the breakdown and the what-if are for. A coding agent, or a person:
