@@ -1,6 +1,6 @@
 [package]
 name = "mudball4rust-core"
-description = "The judgement behind cargo-mudball4rust: the cycles in a Rust crate's module graph and how entangled the graph is, from the dependency graph alone. In development: this release reserves the name."
+description = "The judgement behind cargo-mudball4rust: the folder rule, the loops, the levels and how entangled a dependency graph is (NCCD), from the graph alone, with no_std and no dependency."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
