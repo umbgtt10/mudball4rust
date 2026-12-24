@@ -1,7 +1,7 @@
 # mudball4rust -- design
 
-- **Status:** Proposed. Section 3 is the owner's; M9 and M10 are settled, decisions M1 to M8 and M11 (section 15) are
-  open for the owner.
+- **Status:** Settled. Section 3 is the owner's; decisions M1 to M10 (section 15) are settled, M11 is open for the
+  owner. The plan is [`PLAN.md`](PLAN.md).
 - **Date:** 2026-12-23; amended 2026-12-24
 
 ## 1. What it guards against
@@ -55,6 +55,8 @@ None judges direction from the folder tree, none holds a baseline as a ratchet, 
   [ADR-TheScoreExplainsItself](ADRs/ADR-TheScoreExplainsItself.md), decision M9.
 - **2026-12-24, the gated figure:** NCCD weighted by functions, so that merging files never lowers it ("M10 yes.").
   Section 10, [ADR-AFileCountsAsItsFunctions](ADRs/ADR-AFileCountsAsItsFunctions.md).
+- **2026-12-24, M1 to M8 as recommended** ("Yes"): the rule inside crates and between them, dev-dependencies folded
+  in, NCCD as a ratchet, syn, stage 2, the platform workspace first, the scores in each commit message after 0.1.0.
 
 ## 4. The rule: every folder is a small DAG
 
@@ -427,28 +429,28 @@ The family's shape: a technology-free core and a shell.
   files, a loop behind a `cfg`, a glob import, a dev loop between two crates, two crate folders depending on each other
   with no crate loop, and two files whose merge lowers the figure over files but not the weighted one.
 
-## 15. Decisions for the owner
+## 15. Decisions
 
 - **M1. Section 4's rule inside crates, gated against a baseline**
-  ([ADR-EveryFolderASmallDag](ADRs/ADR-EveryFolderASmallDag.md)). Recommended. The alternatives: the direction as
+  ([ADR-EveryFolderASmallDag](ADRs/ADR-EveryFolderASmallDag.md)). **Settled by the owner, 2026-12-24.** The alternatives were: the direction as
   first stated, against a baseline (30 to 40% of today's imports); the rule reported, not gated.
 - **M2. Dev-dependencies folded in: every loop refused against the baseline, test support below what it tests**
-  ([ADR-DevDependenciesInTheDag](ADRs/ADR-DevDependenciesInTheDag.md)). Recommended. The alternatives: loops allowed by
+  ([ADR-DevDependenciesInTheDag](ADRs/ADR-DevDependenciesInTheDag.md)). **Settled by the owner, 2026-12-24.** The alternatives were: loops allowed by
   a declared list; dev loops reported only.
 - **M3. NCCD ranks the DAGs** -- each crate over its files, each workspace over its crates with dev-dependencies folded
   in -- gated as a ratchet; each folder's NCCD, propagation cost and Martin's metrics reported
-  ([ADR-NccdRanksTheDags](ADRs/ADR-NccdRanksTheDags.md)). Recommended. Amended by M10: the figure gated is weighted by
+  ([ADR-NccdRanksTheDags](ADRs/ADR-NccdRanksTheDags.md)). **Settled by the owner, 2026-12-24.** Amended by M10: the figure gated is weighted by
   functions.
-- **M4. syn, not rust-analyzer** ([ADR-SyntaxNotAnIndex](ADRs/ADR-SyntaxNotAnIndex.md)). Recommended.
+- **M4. syn, not rust-analyzer** ([ADR-SyntaxNotAnIndex](ADRs/ADR-SyntaxNotAnIndex.md)). **Settled by the owner, 2026-12-24.**
 - **M5. Where it runs:** stage 2, right after stern4rust and beside dry4rust, in each workspace through serge4rust.
-  Recommended.
+  **Settled by the owner, 2026-12-24.**
 - **M6. How the workspaces take it:** the platform workspace brought to zero first (32 imports, 2 folder loops, 1 dev
   edge), so its baseline starts empty; the protocol workspaces baselined, then burned down in batches of their own with
-  no behaviour change -- protocol A's largest loop and its fixtures crate first. Recommended.
+  no behaviour change -- protocol A's largest loop and its fixtures crate first. **Settled by the owner, 2026-12-24.**
 - **M7. Section 5's rule between a workspace's crates,** every kind of dependency, against the same baseline.
-  Recommended.
+  **Settled by the owner, 2026-12-24.**
 - **M8. The NCCDs written into each commit message** beside grip and braintax, by each workspace's commit-msg hook,
-  as the owner's notes ask -- after 0.1.0. Recommended.
+  as the owner's notes ask -- after 0.1.0. **Settled by the owner, 2026-12-24.**
 - **M9. The score's breakdown, the what-if and the agent's loop** (section 13,
   [ADR-TheScoreExplainsItself](ADRs/ADR-TheScoreExplainsItself.md)). **Settled by the owner, 2026-12-24.**
 - **M10. The weighted figure gated** -- each crate's and the workspace's ratchet on NCCD weighted by functions, the
@@ -462,7 +464,7 @@ The family's shape: a technology-free core and a shell.
 
 ## 16. How it is built
 
-Slices, each gated on its own; a plan with each slice's tests follows the owner's decisions.
+Slices, each gated on its own; [`PLAN.md`](PLAN.md) holds each slice's tests.
 
 0. The gates (serge4rust), the hooks and CI; the fixture's skeleton.
 1. The core: the graph, the projection, the components, the levels -- over hand-built graphs.

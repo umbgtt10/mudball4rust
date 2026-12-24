@@ -16,11 +16,11 @@ figures, the baseline -- `no_std`, safe, free of every technology. `cli/`
 publishes as `cargo-mudball4rust`: the command line, `cargo metadata`, the syn
 reader and the reports.
 
-`docs/DESIGN.md` is the design, proposed on 2026-12-23 and amended on
-2026-12-24, M9 and M10 settled and its decisions M1 to M8 and M11 open for
-the owner; `docs/ADRs/` holds the decisions and what forced them.
-Read both before changing anything. Nothing is built before the owner settles
-the open decisions.
+`docs/DESIGN.md` is the design, proposed on 2026-12-23 and settled on
+2026-12-24 -- decisions M1 to M10; M11, the seams inside a file, is a tool of
+its own and open -- and `docs/PLAN.md` the slices that build it, each with its
+tests; `docs/ADRs/` holds the decisions and what forced them. Read them before
+changing anything.
 
 ## Boundary Rule
 

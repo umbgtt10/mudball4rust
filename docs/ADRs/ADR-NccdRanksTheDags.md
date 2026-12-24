@@ -2,7 +2,7 @@
 
 ## Status
 
-- **Status:** Proposed
+- **Status:** Accepted (the owner, 2026-12-24)
 - **Date:** 2026-12-23
 
 ## Context
