@@ -17,7 +17,7 @@ impl SettingsStore for DiskSettings {
     fn text(&self, file: &Path) -> Result<Option<String>, RunFailure> {
         match read_to_string(file) {
             Ok(text) => Ok(Some(text)),
-            Err(error) if error.kind() == ErrorKind::NotFound => Ok(None),
+            Err(error) if error.kind() == ErrorKind::NotFound && !file.exists() => Ok(None),
             Err(error) => Err(RunFailure::Unreadable {
                 path: ShownPath::new(file).text(),
                 reason: error.to_string(),
