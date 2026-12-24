@@ -7,6 +7,11 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
-readme = "../README.md"
+readme = "../../README.md"
 keywords = ["cargo-subcommand", "dependencies", "cycles", "architecture", "ci"]
 categories = ["development-tools::cargo-plugins", "development-tools"]
+autotests = false
+
+[[test]]
+name = "all_tests"
+path = "tests/all_tests.rs"

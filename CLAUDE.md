@@ -10,11 +10,13 @@ holding both ends, a subfolder never depends on its parent's own files, and no
 folder's entries depend on each other in a loop. It ranks the DAGs by NCCD,
 each crate's and the workspace's held to a ratchet.
 
-The repository is a workspace. `core/` publishes as `mudball4rust-core`,
-library `mudball4rust`: the graph, the projection, the components, the
-figures, the baseline -- `no_std`, safe, free of every technology. `cli/`
-publishes as `cargo-mudball4rust`: the command line, `cargo metadata`, the syn
-reader and the reports.
+The repository is a workspace. `crates/core/` publishes as
+`mudball4rust-core`, library `mudball4rust`: the graph, the projection, the
+components, the figures, the baseline -- `no_std`, safe, free of every
+technology. `crates/cli/` publishes as `cargo-mudball4rust`: the command line,
+`cargo metadata`, the syn reader and the reports. `validation/` runs the built
+subcommand over `fixture/`, a workspace of its own holding one case each;
+`xtask/` runs the gates.
 
 `docs/DESIGN.md` is the design, proposed on 2026-12-23 and settled on
 2026-12-24 -- decisions M1 to M10; M11, the seams inside a file, is a tool of
@@ -38,11 +40,19 @@ Running the tool over another workspace reads it and never writes to it.
 
 ## Quality Gates
 
-Until slice 0 brings the gates (serge4rust's stage 2), every change passes:
+Every change passes both stages:
 
-`cargo fmt --check`
-`cargo clippy --all-targets -- -D warnings`
-`cargo test`
+`just stage1` -- formatting, clippy over every target, the tests; cargo
+built-ins only.
+`just stage2` -- `cargo xtask stage2`, on serge4rust: stern4rust, grout4rust
+and shuck4rust over every package, cargo-shear, a boundary gate holding the
+core to `no_std`, `forbid(unsafe_code)` and no dependency, dry4rust against
+`dry4rust-baseline.json`, crap4rust and every tier of coverage over the two
+published crates, twin4rust, iceberg4rust, and cargo-deny last.
+
+CI runs the same two commands on Linux, Windows and macOS. Every commit message
+carries the two published crates' grip and braintax, written in by
+`.githooks/commit-msg`: `just hooks`, once a clone.
 
 ## Strict Rules
 

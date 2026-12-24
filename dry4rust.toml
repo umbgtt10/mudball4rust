@@ -1,0 +1,5 @@
+# What the duplication gate scans: the two published crates' sources,
+# crates/. Tests, the build tree, the gates' own crate, the validation and the
+# fixture's cases are left out.
+exclude = ["/tests/", "target/", "xtask/", "validation/", "fixture/"]
+exclude_tests = true
