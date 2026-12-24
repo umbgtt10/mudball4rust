@@ -1,6 +1,6 @@
 [package]
 name = "cargo-mudball4rust"
-description = "A cargo subcommand that keeps a Rust workspace from becoming a big ball of mud: it refuses cycles between a crate's modules and measures how entangled each crate's module graph is. In development: this release reserves the name."
+description = "A cargo subcommand that keeps a Rust workspace from becoming a big ball of mud: it holds every dependency between a crate's files and between a workspace's crates, dev-dependencies included, to one DAG that follows the folder tree, and ranks each crate by how entangled it is, against a baseline."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
