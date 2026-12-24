@@ -5,7 +5,20 @@
 use std::path::Path;
 use validation::fixture::Fixture;
 
-const CASES: [&str; 1] = ["clean-tree"];
+const CASES: [&str; 12] = [
+    "cfg-loop",
+    "clean-tree",
+    "crate-folders-left-down",
+    "crate-folders-left-up",
+    "crate-folders-right-down",
+    "crate-folders-right-up",
+    "dev-loop-high",
+    "dev-loop-low",
+    "file-loop",
+    "folder-loop",
+    "glob-import",
+    "parent-import",
+];
 
 fn fixture() -> Fixture {
     let repository = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -13,6 +26,12 @@ fn fixture() -> Fixture {
         .expect("validation lives one directory below the repository's root")
         .to_path_buf();
     Fixture::new(String::from(env!("CARGO")), repository)
+}
+
+fn report() -> String {
+    let output = fixture().run().expect("cargo runs");
+    assert_eq!(output.status.code(), Some(2), "the fixture holds offences");
+    String::from_utf8_lossy(&output.stdout).into_owned()
 }
 
 #[test]
@@ -35,14 +54,79 @@ fn metadata_of_the_fixture_lists_every_case_member() {
 }
 
 #[test]
-fn run_over_the_fixture_before_the_tool_exists_fails() {
-    // Arrange
-    let fixture = fixture();
-
-    // Act
-    let output = fixture.run().expect("cargo runs");
+fn run_over_the_fixture_passes_the_clean_tree() {
+    // Arrange & Act
+    let report = report();
 
     // Assert
-    assert_eq!(output.status.code(), Some(1));
-    assert!(String::from_utf8_lossy(&output.stderr).contains("checks nothing"));
+    assert!(!report.contains("clean-tree:"));
+}
+
+#[test]
+fn run_over_the_fixture_refuses_a_dev_loop_between_two_crates() {
+    // Arrange & Act
+    let report = report();
+
+    // Assert
+    assert!(report.contains("workspace: folder loop in dev-loop/ between high, low: dev-loop/high -> dev-loop/low (normal); dev-loop/low -> dev-loop/high (dev)"));
+}
+
+#[test]
+fn run_over_the_fixture_refuses_a_loop_behind_a_cfg() {
+    // Arrange & Act
+    let report = report();
+
+    // Assert
+    assert!(report.contains("cfg-loop: folder loop in ./ between a.rs, b.rs"));
+}
+
+#[test]
+fn run_over_the_fixture_refuses_a_loop_between_two_files() {
+    // Arrange & Act
+    let report = report();
+
+    // Assert
+    assert!(
+        report.contains(
+            "file-loop: folder loop in ./ between a.rs, b.rs: a.rs -> b.rs; b.rs -> a.rs"
+        )
+    );
+}
+
+#[test]
+fn run_over_the_fixture_refuses_a_loop_between_two_folders_with_no_loop_between_files() {
+    // Arrange & Act
+    let report = report();
+
+    // Assert
+    assert!(report.contains(
+        "folder-loop: folder loop in ./ between x, y: x/one.rs -> y/two.rs; y/three.rs -> x/four.rs"
+    ));
+}
+
+#[test]
+fn run_over_the_fixture_refuses_a_loop_closed_by_a_glob_import() {
+    // Arrange & Act
+    let report = report();
+
+    // Assert
+    assert!(report.contains("glob-import: folder loop in ./ between a.rs, b.rs"));
+}
+
+#[test]
+fn run_over_the_fixture_refuses_a_subfolder_importing_its_parent_s_file() {
+    // Arrange & Act
+    let report = report();
+
+    // Assert
+    assert!(report.contains("parent-import: parent import in ./: parts/piece.rs -> shared.rs"));
+}
+
+#[test]
+fn run_over_the_fixture_refuses_two_crate_folders_depending_on_each_other() {
+    // Arrange & Act
+    let report = report();
+
+    // Assert
+    assert!(report.contains("workspace: folder loop in crate-folders/ between left, right"));
 }

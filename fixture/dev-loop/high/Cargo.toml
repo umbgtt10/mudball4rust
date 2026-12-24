@@ -1,0 +1,9 @@
+# The upper crate of the dev loop, depending on the lower one.
+[package]
+name = "dev-loop-high"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+dev-loop-low = { path = "../low" }

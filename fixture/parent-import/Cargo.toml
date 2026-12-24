@@ -1,0 +1,7 @@
+# A file in a subfolder importing its parent's own file: refused, a parent import
+# judged at src/.
+[package]
+name = "parent-import"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true

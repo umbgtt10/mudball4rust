@@ -1,0 +1,10 @@
+# Two crate folders depending on each other with no loop between crates:
+# left/up depends on right/up.
+[package]
+name = "crate-folders-left-up"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+crate-folders-right-up = { path = "../../right/up" }
