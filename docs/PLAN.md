@@ -1,6 +1,6 @@
 # mudball4rust -- plan
 
-- **Status:** Slice 0 in progress.
+- **Status:** Slice 0 built (branch `slice-0`), awaiting the owner's merge; slice 1 next.
 - **Date:** 2026-12-24
 - **Design:** [`DESIGN.md`](DESIGN.md), decisions M1 to M10 settled by the owner on 2026-12-24.
 
@@ -19,6 +19,7 @@ What every later slice is gated by, built before any of the tool.
   `core/` and `cli/` into a commit message.
 - **`justfile`**: `hooks`, `stage1` (format, clippy over every target, the tests), `stage2`.
 - **`.githooks/commit-msg`**: the scores in every commit message, from the commit that brings it.
+- **The layout:** the two published crates under `crates/`, where serge4rust's scoring finds a library's crates.
 - **CI** (`.github/workflows/ci.yml`): both stages on Linux, Windows and macOS.
 - **Configuration:** `stern4rust.toml` (the header), `dry4rust.toml`, an empty `dry4rust-baseline.json`, `deny.toml`.
 - **`fixture/`**, a workspace of its own outside this one, and **`validation/`**, the crate that runs the built
@@ -29,6 +30,9 @@ Tests (`validation/tests/`):
 - `metadata_of_the_fixture_lists_every_case_member` -- the fixture is a workspace cargo reads, its members the cases.
 - `run_over_the_fixture_before_the_tool_exists_fails` -- until slice 3 the subcommand checks nothing and says so, so
   no gate can take it for a pass.
+
+And `crates/cli/tests/`: `main_before_the_tool_exists_fails_saying_it_checks_nothing`, which runs the built binary, so
+the coverage gate measures its `main`.
 
 ## Slice 1 -- the core: the graph, the projection, the components, the levels
 

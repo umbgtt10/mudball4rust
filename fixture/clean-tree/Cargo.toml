@@ -1,0 +1,7 @@
+# A crate whose every import is allowed: traits/ imports model/, two subfolders
+# one way, judged at src/.
+[package]
+name = "clean-tree"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true

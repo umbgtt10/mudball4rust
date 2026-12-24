@@ -1,6 +1,8 @@
 [workspace]
 resolver = "2"
-members = ["core", "cli"]
+members = ["crates/core", "crates/cli", "validation", "xtask"]
+# A workspace of its own, the cases the validation runs the subcommand over.
+exclude = ["fixture"]
 
 # One version for every member: the published crates release together.
 [workspace.package]
@@ -10,3 +12,7 @@ rust-version = "1.85"
 license = "MIT"
 repository = "https://github.com/umbgtt10/mudball4rust"
 authors = ["Umberto Gotti <umberto.gotti@umbertogotti.dev>"]
+
+[workspace.dependencies]
+serde_json = "1.0"
+serge4rust = "0.3.5"

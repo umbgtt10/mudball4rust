@@ -1,0 +1,11 @@
+# The cases cargo-mudball4rust is validated over, one member each -- a
+# workspace of its own, left out of the repository's, so that its offences are
+# never the repository's.
+[workspace]
+resolver = "2"
+members = ["clean-tree"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+publish = false
