@@ -1,7 +1,7 @@
 # mudball4rust -- design
 
-- **Status:** Settled. Section 3 is the owner's; decisions M1 to M10 (section 15) are settled, M11 is open for the
-  owner. The plan is [`PLAN.md`](PLAN.md).
+- **Status:** Settled. Section 3 is the owner's; decisions M1 to M10 (section 15) are settled; M11, the one still
+  open, is in [`OPEN_POINTS.md`](OPEN_POINTS.md). The plan is [`PLAN.md`](PLAN.md).
 - **Date:** 2026-12-23; amended 2026-12-24
 
 ## 1. What it guards against
@@ -464,10 +464,8 @@ The family's shape: a technology-free core and a shell.
   figure over files and the folder-aware one reported (section 10,
   [ADR-AFileCountsAsItsFunctions](ADRs/ADR-AFileCountsAsItsFunctions.md)). **Settled by the owner, 2026-12-24;** it
   amends M3 and ADR-NccdRanksTheDags on which figure is gated.
-- **M11. The seams inside a file, a tool of its own** (section 10): each file's methods, fields and calls as a graph,
-  read and write apart, its dense groups the candidates for a split, with its own baseline and gate. Recommended, after
-  a probe over the family's largest owners shows its groups make sense; its name and repository are the owner's.
-  mudball4rust points at the file, by its share; the seams tool says where it can be cut.
+- **M11. The seams inside a file, a tool of its own** (section 10): open, and moved to
+  [`OPEN_POINTS.md`](OPEN_POINTS.md) on 2026-12-24, at the owner's word, with the probe that must come first.
 
 ## 16. How it is built
 
@@ -485,5 +483,5 @@ Slices, each gated on its own; [`PLAN.md`](PLAN.md) holds each slice's tests.
 
 - **Declared direction rules beyond the folder tree** -- grout4rust's, where the family's design rules live.
 - **A drawing of each folder's DAG** (Graphviz or Mermaid).
-- **The seams inside a file:** M11's tool.
+- **The seams inside a file:** M11's tool, in [`OPEN_POINTS.md`](OPEN_POINTS.md).
 - **Declared rules between crates:** the boundary gates hold them.
