@@ -35,3 +35,22 @@ host, and protocol B's protocol -- showing that the dense groups and the read-on
 each file. If they do, the tool is founded with the same skeleton, gates and rules as mudball4rust.
 
 **The owner's:** whether to found it after the probe, its name and its repository.
+
+## 2. A crate's figure does not compare across crates of very different sizes
+
+The gated figure counts a file as its functions (M10), so a crate that is mostly one cohesive struct ranks high: a
+single file of 18 functions is 18 nodes all reaching each other. Over the platform workspace at zero offences, the four
+highest crate figures (5.0, 4.8, 4.6, 4.2) come from crates whose largest file is one object over a few fields -- the
+LCOM4 probe of section 1 finds, in each, one component holding every function but one or two (files of 557, 278, 177
+and 163 lines). Splitting such a struct to lower its figure would make the design worse.
+
+The gate is unaffected: it refuses a crate's figure rising against its own baseline, never a figure for its size. The
+report is not: its ranking of crates by figure reads as a list of what to split, and over crates this different in
+size it is not one.
+
+**Proposed.** The report says beside the ranking, in the text and the JSON, that figures ratchet per crate and do not
+compare across crates, and shows each crate's files and functions beside its figure, so a high figure from one large
+cohesive file is told apart from one spread over many. Telling a cohesive file from a hub is the seams tool's question
+(section 1), not this one's.
+
+**The owner's:** whether to build it, and whether into 0.1.x or with the next minor.
