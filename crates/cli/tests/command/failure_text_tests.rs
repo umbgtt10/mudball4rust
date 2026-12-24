@@ -23,6 +23,16 @@ fn text_of_each_failure_says_what_could_not_run() {
             path: String::from("b.rs"),
             reason: String::from("expected fn"),
         },
+        RunFailure::Unwritable {
+            path: String::from("baseline.json"),
+            reason: String::from("read-only"),
+        },
+        RunFailure::Config {
+            reason: String::from("unknown key"),
+        },
+        RunFailure::Baseline {
+            reason: String::from("version 2"),
+        },
     ];
 
     // Act
@@ -39,6 +49,9 @@ fn text_of_each_failure_says_what_could_not_run() {
             String::from("mudball4rust: cargo metadata failed: no manifest\n"),
             String::from("mudball4rust: a.rs: gone\n"),
             String::from("mudball4rust: b.rs does not parse: expected fn\n"),
+            String::from("mudball4rust: baseline.json cannot be written: read-only\n"),
+            String::from("mudball4rust: mudball4rust.toml: unknown key\n"),
+            String::from("mudball4rust: mudball4rust-baseline.json: version 2\n"),
         ]
     );
 }

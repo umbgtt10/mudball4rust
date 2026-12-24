@@ -24,32 +24,23 @@ use std::path::Path;
 pub struct WorkspaceReader {
     metadata: Box<dyn MetadataSource>,
     tree: Box<dyn SourceTree>,
-    excluded: Vec<String>,
 }
 
 impl WorkspaceReader {
-    pub fn new(
-        metadata: Box<dyn MetadataSource>,
-        tree: Box<dyn SourceTree>,
-        excluded: Vec<String>,
-    ) -> Self {
-        Self {
-            metadata,
-            tree,
-            excluded,
-        }
+    pub fn new(metadata: Box<dyn MetadataSource>, tree: Box<dyn SourceTree>) -> Self {
+        Self { metadata, tree }
     }
 
-    pub fn read(&self, manifest: &Path) -> Result<WorkspaceRead, RunFailure> {
+    pub fn read(&self, manifest: &Path, excluded: &[String]) -> Result<WorkspaceRead, RunFailure> {
         let layout = LayoutReading::new(self.metadata.metadata(manifest)?).layout()?;
         let members: Vec<Member> = layout
             .members
             .into_iter()
-            .filter(|member| !self.excludes(&format!("{}/", member.folder)))
+            .filter(|member| !Self::excludes(excluded, &format!("{}/", member.folder)))
             .collect();
         let reads = members
             .iter()
-            .map(|member| self.crate_read(&layout.root, member))
+            .map(|member| self.crate_read(&layout.root, member, excluded))
             .collect::<Result<Vec<CrateRead>, RunFailure>>()?;
         let names: Vec<String> = members.iter().map(|member| member.name.clone()).collect();
         let named = &names;
@@ -85,7 +76,12 @@ impl WorkspaceReader {
         })
     }
 
-    fn crate_read(&self, root: &Path, member: &Member) -> Result<CrateRead, RunFailure> {
+    fn crate_read(
+        &self,
+        root: &Path,
+        member: &Member,
+        excluded: &[String],
+    ) -> Result<CrateRead, RunFailure> {
         let Some(source) = &member.source else {
             return Ok(CrateRead {
                 graph: DependencyGraph {
@@ -104,7 +100,7 @@ impl WorkspaceReader {
             .tree
             .files(&folder)?
             .into_iter()
-            .filter(|file| !self.excludes(&format!("{source}/{file}")))
+            .filter(|file| !Self::excludes(excluded, &format!("{source}/{file}")))
             .map(|path| {
                 let text = self.tree.read(&folder.join(&path))?;
                 Ok(SourceText { path, text })
@@ -113,8 +109,8 @@ impl WorkspaceReader {
         CrateSources::new(source.clone(), files).read()
     }
 
-    fn excludes(&self, path: &str) -> bool {
-        self.excluded
+    fn excludes(excluded: &[String], path: &str) -> bool {
+        excluded
             .iter()
             .any(|pattern| path.contains(pattern.as_str()))
     }

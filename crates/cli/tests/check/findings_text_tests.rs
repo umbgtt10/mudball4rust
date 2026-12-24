@@ -48,7 +48,7 @@ fn text_of_each_kind_of_offence_names_its_scope_folder_and_links() {
     ];
 
     // Act
-    let text = FindingsText::new(&findings).text();
+    let text = FindingsText::new("", &findings).text();
 
     // Assert
     assert_eq!(
@@ -57,25 +57,24 @@ fn text_of_each_kind_of_offence_names_its_scope_folder_and_links() {
             "node: parent import in ibft/: ibft/parts/piece.rs -> ibft/hub.rs\n",
             "workspace: enclosing crate in deployments/: deployments/sim -> deployments (normal)\n",
             "workspace: folder loop in ./ between left, right: left/a -> right/b (normal); right/c -> left/d (dev)\n",
-            "mudball4rust: 3 offences\n",
         )
     );
 }
 
 #[test]
-fn text_of_no_finding_says_so() {
+fn text_of_no_finding_is_empty() {
     // Arrange
     let findings = [];
 
     // Act
-    let text = FindingsText::new(&findings).text();
+    let text = FindingsText::new("", &findings).text();
 
     // Assert
-    assert_eq!(text, "mudball4rust: no offence\n");
+    assert_eq!(text, "");
 }
 
 #[test]
-fn text_of_one_offence_counts_it_alone() {
+fn text_with_a_prefix_puts_it_before_each_line() {
     // Arrange
     let findings = [Finding {
         scope: String::from("workspace"),
@@ -86,14 +85,11 @@ fn text_of_one_offence_counts_it_alone() {
     }];
 
     // Act
-    let text = FindingsText::new(&findings).text();
+    let text = FindingsText::new("stale: ", &findings).text();
 
     // Assert
     assert_eq!(
         text,
-        concat!(
-            "workspace: enclosing crate in tools/: tools/gen -> tools (build)\n",
-            "mudball4rust: 1 offence\n",
-        )
+        "stale: workspace: enclosing crate in tools/: tools/gen -> tools (build)\n"
     );
 }

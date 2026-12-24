@@ -7,29 +7,30 @@ use mudball4rust::folders::link::Link;
 use mudball4rust::folders::offence::Offence;
 use mudball4rust::graph::dependency_kind::DependencyKind;
 
-// The offences as text, one line each with the links that make it, then how
-// many there are.
+// Offences as text, one line each after a prefix, with the links that make
+// it.
 pub struct FindingsText<'a> {
+    prefix: &'a str,
     findings: &'a [Finding],
 }
 
 impl<'a> FindingsText<'a> {
-    pub fn new(findings: &'a [Finding]) -> Self {
-        Self { findings }
+    pub fn new(prefix: &'a str, findings: &'a [Finding]) -> Self {
+        Self { prefix, findings }
     }
 
     pub fn text(&self) -> String {
-        let lines: String = self
-            .findings
+        self.findings
             .iter()
-            .map(|finding| format!("{}: {}\n", finding.scope, Self::offence(&finding.offence)))
-            .collect();
-        let total = match self.findings.len() {
-            0 => String::from("no offence"),
-            1 => String::from("1 offence"),
-            count => format!("{count} offences"),
-        };
-        format!("{lines}mudball4rust: {total}\n")
+            .map(|finding| {
+                format!(
+                    "{}{}: {}\n",
+                    self.prefix,
+                    finding.scope,
+                    Self::offence(&finding.offence)
+                )
+            })
+            .collect()
     }
 
     fn link(link: &Link) -> String {

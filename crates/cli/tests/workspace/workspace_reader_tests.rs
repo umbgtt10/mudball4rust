@@ -106,7 +106,7 @@ fn metadata() -> Value {
     })
 }
 
-fn reader(answer: Result<String, RunFailure>, excluded: &[&str]) -> WorkspaceReader {
+fn reader(answer: Result<String, RunFailure>) -> WorkspaceReader {
     let files = [
         ("/w/one/src/lib.rs", "pub mod a;\npub mod b;"),
         ("/w/one/src/a.rs", "use crate::b::B;\nfn f() {}\nfn g() {}"),
@@ -123,20 +123,16 @@ fn reader(answer: Result<String, RunFailure>, excluded: &[&str]) -> WorkspaceRea
                 .map(|(path, text)| (String::from(*path), String::from(*text)))
                 .collect(),
         }),
-        excluded
-            .iter()
-            .map(|pattern| String::from(*pattern))
-            .collect(),
     )
 }
 
 #[test]
 fn read_fails_when_a_file_does_not_parse() {
     // Arrange
-    let workspace = reader(Ok(metadata().to_string()), &[]);
+    let workspace = reader(Ok(metadata().to_string()));
 
     // Act
-    let failure = workspace.read(Path::new("/w/Cargo.toml"));
+    let failure = workspace.read(Path::new("/w/Cargo.toml"), &[]);
 
     // Assert
     assert!(
@@ -152,11 +148,10 @@ fn read_fails_when_a_listed_file_cannot_be_read() {
             answer: Ok(metadata().to_string()),
         }),
         Box::new(FailingTree { listing: true }),
-        Vec::new(),
     );
 
     // Act
-    let failure = workspace.read(Path::new("/w/Cargo.toml"));
+    let failure = workspace.read(Path::new("/w/Cargo.toml"), &[]);
 
     // Assert
     assert!(matches!(failure, Err(RunFailure::Unreadable { reason, .. }) if reason == "unread"));
@@ -170,11 +165,10 @@ fn read_fails_when_a_source_folder_cannot_be_listed() {
             answer: Ok(metadata().to_string()),
         }),
         Box::new(FailingTree { listing: false }),
-        Vec::new(),
     );
 
     // Act
-    let failure = workspace.read(Path::new("/w/Cargo.toml"));
+    let failure = workspace.read(Path::new("/w/Cargo.toml"), &[]);
 
     // Assert
     assert!(matches!(failure, Err(RunFailure::Unreadable { reason, .. }) if reason == "unlisted"));
@@ -183,15 +177,12 @@ fn read_fails_when_a_source_folder_cannot_be_listed() {
 #[test]
 fn read_fails_when_the_metadata_fails() {
     // Arrange
-    let workspace = reader(
-        Err(RunFailure::Metadata {
-            reason: String::from("no manifest"),
-        }),
-        &[],
-    );
+    let workspace = reader(Err(RunFailure::Metadata {
+        reason: String::from("no manifest"),
+    }));
 
     // Act
-    let failure = workspace.read(Path::new("/w/Cargo.toml"));
+    let failure = workspace.read(Path::new("/w/Cargo.toml"), &[]);
 
     // Assert
     assert!(matches!(failure, Err(RunFailure::Metadata { reason }) if reason == "no manifest"));
@@ -200,10 +191,10 @@ fn read_fails_when_the_metadata_fails() {
 #[test]
 fn read_fails_when_the_metadata_is_not_json() {
     // Arrange
-    let workspace = reader(Ok(String::from("not json")), &[]);
+    let workspace = reader(Ok(String::from("not json")));
 
     // Act
-    let failure = workspace.read(Path::new("/w/Cargo.toml"));
+    let failure = workspace.read(Path::new("/w/Cargo.toml"), &[]);
 
     // Assert
     assert!(matches!(failure, Err(RunFailure::Metadata { .. })));
@@ -212,11 +203,12 @@ fn read_fails_when_the_metadata_is_not_json() {
 #[test]
 fn read_leaves_out_the_excluded_members_and_files() {
     // Arrange
-    let workspace = reader(Ok(metadata().to_string()), &["/generated/", "three"]);
+    let workspace = reader(Ok(metadata().to_string()));
+    let excluded = [String::from("/generated/"), String::from("three")];
 
     // Act
     let read = workspace
-        .read(Path::new("/w/Cargo.toml"))
+        .read(Path::new("/w/Cargo.toml"), &excluded)
         .expect("the rest parses");
 
     // Assert
@@ -234,11 +226,12 @@ fn read_leaves_out_the_excluded_members_and_files() {
 #[test]
 fn read_of_a_workspace_links_its_members_by_every_kind_of_dependency() {
     // Arrange
-    let workspace = reader(Ok(metadata().to_string()), &["/generated/"]);
+    let workspace = reader(Ok(metadata().to_string()));
+    let excluded = [String::from("/generated/")];
 
     // Act
     let read = workspace
-        .read(Path::new("/w/Cargo.toml"))
+        .read(Path::new("/w/Cargo.toml"), &excluded)
         .expect("every kept file parses");
 
     // Assert
