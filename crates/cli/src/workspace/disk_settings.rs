@@ -4,6 +4,7 @@
 
 use crate::failures::run_failure::RunFailure;
 use crate::workspace::settings_store::SettingsStore;
+use crate::workspace::shown_path::ShownPath;
 use std::fs::read_to_string;
 use std::fs::write;
 use std::io::ErrorKind;
@@ -16,9 +17,9 @@ impl SettingsStore for DiskSettings {
     fn text(&self, file: &Path) -> Result<Option<String>, RunFailure> {
         match read_to_string(file) {
             Ok(text) => Ok(Some(text)),
-            Err(error) if error.kind() == ErrorKind::NotFound => Ok(None),
+            Err(error) if error.kind() == ErrorKind::NotFound && !file.exists() => Ok(None),
             Err(error) => Err(RunFailure::Unreadable {
-                path: file.display().to_string(),
+                path: ShownPath::new(file).text(),
                 reason: error.to_string(),
             }),
         }
@@ -26,7 +27,7 @@ impl SettingsStore for DiskSettings {
 
     fn write(&self, file: &Path, text: &str) -> Result<(), RunFailure> {
         write(file, text).map_err(|error| RunFailure::Unwritable {
-            path: file.display().to_string(),
+            path: ShownPath::new(file).text(),
             reason: error.to_string(),
         })
     }
