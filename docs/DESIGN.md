@@ -1,7 +1,8 @@
 # mudball4rust -- design
 
-- **Status:** Proposed. Section 3 is the owner's; decisions M1 to M8 (section 15) are open for the owner.
-- **Date:** 2026-12-23
+- **Status:** Proposed. Section 3 is the owner's; M9 is settled, decisions M1 to M8, M10 and M11 (section 15) are open
+  for the owner.
+- **Date:** 2026-12-23; amended 2026-12-24
 
 ## 1. What it guards against
 
@@ -48,6 +49,10 @@ None judges direction from the folder tree, none holds a baseline as a ratchet, 
 - **2026-12-23, the requirement:** a solution that matches the folder structure, fosters highly intuitive DAGs and is
   consistent with the family's other rules. Sections 4 to 8 are the proposal answering it.
 - **2026-12-23, dev-dependencies:** folded in -- a strict DAG first, then a metric to rank DAGs. Sections 9 and 10.
+- **2026-12-24, the score explains itself:** with the overall score, a structure holding each component's share, so
+  that a coding agent knows what makes the score, and a move scored before it is made ("Yes. Absolutely. [Protocol A]
+  is big enough to justify the creation of such a tool."). Section 13,
+  [ADR-TheScoreExplainsItself](ADRs/ADR-TheScoreExplainsItself.md), decision M9.
 
 ## 4. The rule: every folder is a small DAG
 
@@ -230,6 +235,48 @@ and each folder over its entries -- the last to show where reach concentrates, r
 - **Martin's instability, abstractness and distance** describe a crate's place, not a graph's shape; reported per
   crate. Under one object per file a file is a trait or not, so at file level they degenerate.
 
+### A file counts as its functions
+
+The figure above counts a file as one node, so merging files lowers it whatever the coupling. Protocol A's
+restructuring of 2026-12-24 moved the pieces that shared one mutable record into that record's owner, one file each,
+with no behaviour change. Read from the two commits:
+
+| crate | files | largest file, lines | NCCD over files | loops | NCCD weighted by functions |
+|---|---|---|---|---|---|
+| node, before | 81 | 579 | 3.31 | 2, of 16 files | 13.91 |
+| node, after | 74 | 2,724 | 0.99 | 1, of 2 files | 13.54 |
+| consensus, before | 89 | 614 | 2.61 | 0 | 16.28 |
+| consensus, after | 79 | 2,554 | 1.45 | 0 | 17.05 |
+
+The figure over files fell by two thirds in node and by almost half in consensus, while the coupling it had measured
+moved inside two files; an agent held to a ratchet on it would learn that merging pays. Weighted by functions, it did
+not move.
+
+**The weighted figure:** each function a node, the functions of one file taken to reach one another and everything
+their file reaches -- a file of k functions counts as a loop of k, the pessimistic reading. CCD is the sum over files of
+the file's functions times the functions it reaches, over the CCD of a balanced tree of as many functions; at the
+workspace's scale each crate counts as its functions alike.
+
+- **Merging never lowers it:** after a merge every function reaches at least what it reached before.
+- **A real split lowers it:** two halves of a file that share nothing stop reaching each other.
+- **Folders cannot game it:** it is computed over files and crates, not folders, so nesting changes nothing -- unlike
+  the folder-aware figure, which a 64-deep nesting of a chain brings to 0.58.
+- **Its scale is its own:** the pessimistic reading inflates it, 13 to 17 above against 1 to 3 over files. It ranks one
+  state of a crate against another, which is a ratchet's job.
+
+Gating it in place of the figure over files is decision M10
+([ADR-AFileCountsAsItsFunctions](ADRs/ADR-AFileCountsAsItsFunctions.md)).
+
+### What the ranking cannot see: inside a file
+
+At either weighting a file is one node. The ranking can say that a file is the largest share of a crate's score --
+protocol A's hub, 117 of its crate's 319 functions -- but not where to split it. That needs a finer graph, inside the
+file: which methods read or write which fields and call which other methods. Groups of methods sharing no field and no
+call are the file's seams, as LCOM4 counts cohesion: the connected components of that graph. It answers another
+question -- does this file hold one thing? -- over another graph, with another verdict, a split rather than a refused
+import; so it is proposed as a tool of its own (M11), and the agent's loop of section 13 runs under it as under every
+other gate. The weighted figure assumes the worst of every file; a split along a real seam is what lowers it.
+
 ## 11. Measured
 
 By a probe reading each crate's `use crate::`, `super::` and `self::` lines -- an approximation of section 12 -- and
@@ -302,24 +349,65 @@ protocol A's fixtures crate the largest piece.
   re-recorded -- at the owner's word, as every baseline in the family.
 - **Exit codes**, as the family's: 0 nothing beyond the baseline, 2 offences found, 1 could not run.
 - **Report**, text and JSON: each offence with the imports or dependencies that make it, and the move that breaks it
-  (the shared part placed below both); each folder's levels and NCCD; each crate's and the workspace's NCCD,
-  propagation cost and Martin's figures.
+  (the shared part placed below both); the score's breakdown, below; propagation cost and Martin's figures.
+
+### The score's breakdown
+
+The score decomposes exactly: CCD is the sum over the nodes of what each reaches, and equally the sum of what reaches
+each. The report carries, with each file's path and each crate's name as stable ids so that two runs compare:
+
+- **the workspace's figure and each crate's,** at both weightings;
+- **per file:** what it reaches and what reaches it, its functions, and its share of its crate's CCD -- the shares add
+  up to the total;
+- **per loop:** its members, and the imports that close it, each ranked by the reachable pairs it alone carries;
+- **per import:** the reachable pairs lost if it went, as a share of the CCD; and the imports carrying no pair of their
+  own, another path already giving it;
+- **per folder:** its entries' DAG, its levels and its folder-aware figure;
+- **against the baseline:** what is new, what grew, what is gone.
+
+Measured by a probe on protocol A's node crate after its restructuring (74 files, 115 imports, NCCD 0.99 over files):
+the file composing the node reaches 57 files and the hub 48; the import carrying most, 40 pairs or 10%, runs from the
+protocol's observer trait to the diagnostics observer, whose record and its 14 groups the trait names; 35 of the 115
+imports carry no pair of their own. The breakdown says where the score comes from. Whether that dependency should go
+-- a trait has to name what it delivers -- is a judgment the score does not make.
+
+### A move scored before it is made
+
+`cargo mudball4rust what-if` scores a proposed move over the graph read from the tree and edited in memory, touching
+no file: an import removed (`--without <file> <file>`), a file moved (`--move <file> <folder>`), two files merged
+(`--merge <file> <file>`), a file split by named functions (`--split <file> <function>...`). It prints the figures
+before and after, the offences the move adds or removes, and the loops it opens or closes.
+
+### The agent's loop
+
+What the breakdown and the what-if are for. A coding agent, or a person:
+
+1. reads the breakdown and picks the share that matters;
+2. judges whether that dependency is legitimate;
+3. proposes a move -- a type pushed below both its users, a record split, an import inverted through a trait, a
+   shortcut dropped, a file split along a seam -- and scores it with `what-if`;
+4. makes it only if the figure falls and every gate of the family still holds: dry4rust refuses code copied to cut an
+   import, the weighted figure and iceberg4rust files merged to hide one, stern4rust's caps folders flattened, and
+   grout4rust's rules the rest.
+
+The score gives the direction and the check; the meaning stays the agent's.
 
 ## 14. Architecture
 
 The family's shape: a technology-free core and a shell.
 
 - **`mudball4rust-core`** (library `mudball4rust`), `no_std`, no dependencies, `#![forbid(unsafe_code)]`: the graph,
-  each dependency's projection onto its folder, strongly connected components (Tarjan), the levels, NCCD and the other
-  figures, the baseline and its comparison, the report's model. Plain data in, verdicts out; the same code judges files
+  each dependency's projection onto its folder, strongly connected components (Tarjan), the levels, NCCD at both
+  weightings and the other figures, the breakdown, the what-if's edits of a graph, the baseline and its comparison, the
+  report's model. Plain data in, verdicts out; the same code judges files
   and crates.
-- **`cargo-mudball4rust`** (library `mudball4rust_cli`), the shell: the command line; the members from `cargo
-  metadata`; the syn reader; configuration (TOML), baseline (JSON), the text and JSON reports; its gates through
-  serge4rust.
+- **`cargo-mudball4rust`** (library `mudball4rust_cli`), the shell: the command line, `check` and `what-if`; the
+  members from `cargo metadata`; the syn reader and its count of each file's functions; configuration (TOML), baseline
+  (JSON), the text and JSON reports; its gates through serge4rust.
 - **`validation/`** runs the built subcommand over `fixture/`: a small workspace with one case each -- a clean tree, a
   subfolder importing its parent's file, a loop between two files, a loop between two folders with no loop between
   files, a loop behind a `cfg`, a glob import, a dev loop between two crates, two crate folders depending on each other
-  with no crate loop.
+  with no crate loop, and two files whose merge lowers the figure over files but not the weighted one.
 
 ## 15. Decisions for the owner
 
@@ -342,6 +430,17 @@ The family's shape: a technology-free core and a shell.
   Recommended.
 - **M8. The NCCDs written into each commit message** beside grip and braintax, by each workspace's commit-msg hook,
   as the owner's notes ask -- after 0.1.0. Recommended.
+- **M9. The score's breakdown, the what-if and the agent's loop** (section 13,
+  [ADR-TheScoreExplainsItself](ADRs/ADR-TheScoreExplainsItself.md)). **Settled by the owner, 2026-12-24.**
+- **M10. The weighted figure gated** -- each crate's and the workspace's ratchet on NCCD weighted by functions, the
+  figure over files and the folder-aware one reported (section 10,
+  [ADR-AFileCountsAsItsFunctions](ADRs/ADR-AFileCountsAsItsFunctions.md)). Recommended: the figure over files rewards
+  merging, as protocol A's restructuring shows. Taken, it amends M3 and ADR-NccdRanksTheDags on which figure is gated.
+  The alternatives: the figure over files gated, as M3 first proposed; or that figure with a cap on a file's size
+  elsewhere in the family.
+- **M11. The seams inside a file, a tool of its own** (section 10): each file's methods, fields and calls as a graph,
+  its connected components the candidates for a split, with its own baseline and gate. Recommended; its name and
+  repository are the owner's. mudball4rust reports each file's share and leaves the seams to it.
 
 ## 16. How it is built
 
@@ -349,14 +448,15 @@ Slices, each gated on its own; a plan with each slice's tests follows the owner'
 
 0. The gates (serge4rust), the hooks and CI; the fixture's skeleton.
 1. The core: the graph, the projection, the components, the levels -- over hand-built graphs.
-2. The figures: NCCD, propagation cost, Martin's metrics.
+2. The figures: NCCD at both weightings, propagation cost, Martin's metrics; the breakdown.
 3. The shell: `cargo metadata` and the syn reader, files and crates -- validated over the fixture.
 4. Configuration; the baseline, the reports, the exit codes. Release 0.1.0.
-5. The workspaces take it (M6), then the commit-message line (M8).
+5. The what-if. Release 0.2.0.
+6. The workspaces take it (M6), then the commit-message line (M8).
 
 ## 17. Not in the first release
 
 - **Declared direction rules beyond the folder tree** -- grout4rust's, where the family's design rules live.
 - **A drawing of each folder's DAG** (Graphviz or Mermaid).
-- **A restructuring ranked before it is made:** NCCD of a proposed move, from a graph edited by hand.
+- **The seams inside a file:** M11's tool.
 - **Declared rules between crates:** the boundary gates hold them.

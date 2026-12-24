@@ -15,7 +15,10 @@ no cycle can form anywhere. It will rank the DAGs by how much of the design each
 part depends on (NCCD, normalised against a balanced tree of the same size),
 held to a ratchet, so that a change may untangle a crate or a workspace but not
 tangle it further. Each offence beyond a recorded baseline is refused, with the
-imports or dependencies that make it named.
+imports or dependencies that make it named. Every figure comes with its
+breakdown -- each file's, each loop's and each import's share -- and a proposed
+move can be scored before it is made, so that a coding agent knows what makes
+the score and what would lower it.
 
 The design is [`docs/DESIGN.md`](docs/DESIGN.md), proposed on 2026-12-23, with
 its decisions in [`docs/ADRs/`](docs/ADRs/README.md).
