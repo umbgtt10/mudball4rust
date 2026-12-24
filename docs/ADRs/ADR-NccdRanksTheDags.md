@@ -18,6 +18,11 @@ NCCD ranks the DAGs: each crate over its files, each workspace over its crates w
 gated as a ratchet against its recorded figure -- a change may lower it, never raise it. Each folder's NCCD over its
 entries, propagation cost and Martin's metrics are reported, not gated.
 
+**Amended 2026-12-24** by [ADR-AFileCountsAsItsFunctions](ADR-AFileCountsAsItsFunctions.md) (the owner: "M10 yes."):
+the figure gated is weighted by functions, each file and each crate counting as its functions, since the figure over
+files fell by two thirds when a restructuring merged files with no coupling removed; the figure over files is
+reported.
+
 ## Forcing constraints / Evidence
 
 - **It orders DAGs as a reader would.** Of seven nodes: seven independent 0.41, one composing six 0.76, a balanced

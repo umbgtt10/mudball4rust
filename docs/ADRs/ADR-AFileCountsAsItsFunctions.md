@@ -2,7 +2,7 @@
 
 ## Status
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-24
 
 ## Context
@@ -17,8 +17,8 @@ that merging pays.
 The gated figure is NCCD weighted by functions: each function a node, the functions of one file taken to reach one
 another and everything their file reaches; at the workspace's scale each crate counts as its functions alike. CCD is
 the sum over files of the file's functions times the functions it reaches, over the CCD of a balanced binary tree of as
-many functions. The figure over files and the folder-aware figure are reported, not gated. Taken, this amends
-ADR-NccdRanksTheDags on which figure is gated.
+many functions. The figure over files and the folder-aware figure are reported, not gated. This amends
+ADR-NccdRanksTheDags on which figure is gated (the owner, 2026-12-24: "M10 yes.").
 
 ## Forcing constraints / Evidence
 

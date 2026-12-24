@@ -1,7 +1,7 @@
 # mudball4rust -- design
 
-- **Status:** Proposed. Section 3 is the owner's; M9 is settled, decisions M1 to M8, M10 and M11 (section 15) are open
-  for the owner.
+- **Status:** Proposed. Section 3 is the owner's; M9 and M10 are settled, decisions M1 to M8 and M11 (section 15) are
+  open for the owner.
 - **Date:** 2026-12-23; amended 2026-12-24
 
 ## 1. What it guards against
@@ -53,6 +53,8 @@ None judges direction from the folder tree, none holds a baseline as a ratchet, 
   that a coding agent knows what makes the score, and a move scored before it is made ("Yes. Absolutely. [Protocol A]
   is big enough to justify the creation of such a tool."). Section 13,
   [ADR-TheScoreExplainsItself](ADRs/ADR-TheScoreExplainsItself.md), decision M9.
+- **2026-12-24, the gated figure:** NCCD weighted by functions, so that merging files never lowers it ("M10 yes.").
+  Section 10, [ADR-AFileCountsAsItsFunctions](ADRs/ADR-AFileCountsAsItsFunctions.md).
 
 ## 4. The rule: every folder is a small DAG
 
@@ -264,7 +266,7 @@ workspace's scale each crate counts as its functions alike.
 - **Its scale is its own:** the pessimistic reading inflates it, 13 to 17 above against 1 to 3 over files. It ranks one
   state of a crate against another, which is a ratchet's job.
 
-Gating it in place of the figure over files is decision M10
+It is the gated figure, in place of the figure over files: decision M10, settled by the owner on 2026-12-24
 ([ADR-AFileCountsAsItsFunctions](ADRs/ADR-AFileCountsAsItsFunctions.md)).
 
 ### What the ranking cannot see: inside a file
@@ -276,6 +278,22 @@ call are the file's seams, as LCOM4 counts cohesion: the connected components of
 question -- does this file hold one thing? -- over another graph, with another verdict, a split rather than a refused
 import; so it is proposed as a tool of its own (M11), and the agent's loop of section 13 runs under it as under every
 other gate. The weighted figure assumes the worst of every file; a split along a real seam is what lowers it.
+
+**Connected components alone do not find the hub's seams.** Read by a probe from protocol A's hub after its
+restructuring: 117 functions over nine fields, one per sub-protocol's door. Its methods form one component of 114,
+three left alone; with the ten widest set aside, still one of 104. 60 functions call consensus, 30 of them through a
+method taking `&mut self`, 7 only reading it. Grouped by the fields each uses directly: 25 consensus alone, 9
+consensus and the observer, 8 discovery alone, 6 the diagnostics alone, 5 consensus with discovery, the limits and
+membership, 31 none, of which 26 call the hub's other functions and 5 nothing of the file. The hub is large because
+half its functions change consensus, and the family's rules -- no stored `&mut`, no `&mut` parameter -- keep every one
+of them with consensus's owner: one thing, the crossing of the sub-protocols, not several things in one file. A seams
+tool useful on such a file has to do more than count components:
+
+- **groups dense inside and sparse between** (community detection), not only groups sharing nothing;
+- **reads apart from writes:** a function that only reads its owner's state can leave as a function over a shared
+  borrow returning values, which the family's rules admit; one that writes cannot;
+- **the interleaved writers shown, not split:** reads and writes interleaved are why decide-then-realize did not fit
+  the restructuring, a redesign a tool can point at but not make.
 
 ## 11. Measured
 
@@ -419,7 +437,8 @@ The family's shape: a technology-free core and a shell.
   a declared list; dev loops reported only.
 - **M3. NCCD ranks the DAGs** -- each crate over its files, each workspace over its crates with dev-dependencies folded
   in -- gated as a ratchet; each folder's NCCD, propagation cost and Martin's metrics reported
-  ([ADR-NccdRanksTheDags](ADRs/ADR-NccdRanksTheDags.md)). Recommended.
+  ([ADR-NccdRanksTheDags](ADRs/ADR-NccdRanksTheDags.md)). Recommended. Amended by M10: the figure gated is weighted by
+  functions.
 - **M4. syn, not rust-analyzer** ([ADR-SyntaxNotAnIndex](ADRs/ADR-SyntaxNotAnIndex.md)). Recommended.
 - **M5. Where it runs:** stage 2, right after stern4rust and beside dry4rust, in each workspace through serge4rust.
   Recommended.
@@ -434,13 +453,12 @@ The family's shape: a technology-free core and a shell.
   [ADR-TheScoreExplainsItself](ADRs/ADR-TheScoreExplainsItself.md)). **Settled by the owner, 2026-12-24.**
 - **M10. The weighted figure gated** -- each crate's and the workspace's ratchet on NCCD weighted by functions, the
   figure over files and the folder-aware one reported (section 10,
-  [ADR-AFileCountsAsItsFunctions](ADRs/ADR-AFileCountsAsItsFunctions.md)). Recommended: the figure over files rewards
-  merging, as protocol A's restructuring shows. Taken, it amends M3 and ADR-NccdRanksTheDags on which figure is gated.
-  The alternatives: the figure over files gated, as M3 first proposed; or that figure with a cap on a file's size
-  elsewhere in the family.
+  [ADR-AFileCountsAsItsFunctions](ADRs/ADR-AFileCountsAsItsFunctions.md)). **Settled by the owner, 2026-12-24;** it
+  amends M3 and ADR-NccdRanksTheDags on which figure is gated.
 - **M11. The seams inside a file, a tool of its own** (section 10): each file's methods, fields and calls as a graph,
-  its connected components the candidates for a split, with its own baseline and gate. Recommended; its name and
-  repository are the owner's. mudball4rust reports each file's share and leaves the seams to it.
+  read and write apart, its dense groups the candidates for a split, with its own baseline and gate. Recommended, after
+  a probe over the family's largest owners shows its groups make sense; its name and repository are the owner's.
+  mudball4rust points at the file, by its share; the seams tool says where it can be cut.
 
 ## 16. How it is built
 
