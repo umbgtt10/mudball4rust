@@ -5,4 +5,5 @@
 mod figures;
 mod folders;
 mod graph;
+mod ratchet;
 mod shares;

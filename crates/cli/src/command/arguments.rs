@@ -8,8 +8,10 @@ use std::path::PathBuf;
 
 const CHECK: &str = "check";
 const DEFAULT_MANIFEST: &str = "Cargo.toml";
+const JSON: &str = "--json";
 const MANIFEST_PATH: &str = "--manifest-path";
 const SUBCOMMAND: &str = "mudball4rust";
+const WRITE_BASELINE: &str = "--write-baseline";
 
 // The command line, as cargo hands it to a subcommand: its own name first,
 // then the words given.
@@ -23,16 +25,22 @@ impl Arguments {
     }
 
     pub fn invocation(&self) -> Result<Invocation, RunFailure> {
-        let mut manifest = PathBuf::from(DEFAULT_MANIFEST);
+        let mut invocation = Invocation {
+            manifest: PathBuf::from(DEFAULT_MANIFEST),
+            json: false,
+            write_baseline: false,
+        };
         let mut words = self.words.iter();
         while let Some(word) = words.next() {
             match word.as_str() {
                 SUBCOMMAND | CHECK => {}
+                JSON => invocation.json = true,
+                WRITE_BASELINE => invocation.write_baseline = true,
                 MANIFEST_PATH => {
                     let path = words.next().ok_or_else(|| RunFailure::Arguments {
                         reason: format!("{MANIFEST_PATH} needs the path of a manifest"),
                     })?;
-                    manifest = PathBuf::from(path);
+                    invocation.manifest = PathBuf::from(path);
                 }
                 other => {
                     return Err(RunFailure::Arguments {
@@ -41,6 +49,6 @@ impl Arguments {
                 }
             }
         }
-        Ok(Invocation { manifest })
+        Ok(invocation)
     }
 }

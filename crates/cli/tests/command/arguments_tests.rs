@@ -23,7 +23,9 @@ fn invocation_as_a_cargo_subcommand_skips_the_subcommand_s_name() {
     assert_eq!(
         invocation,
         Ok(Invocation {
-            manifest: PathBuf::from("w/Cargo.toml")
+            manifest: PathBuf::from("w/Cargo.toml"),
+            json: false,
+            write_baseline: false
         })
     );
 }
@@ -57,6 +59,25 @@ fn invocation_with_an_unknown_argument_fails_naming_it() {
 }
 
 #[test]
+fn invocation_with_json_and_write_baseline_asks_for_both() {
+    // Arrange
+    let words = arguments(&["--json", "--write-baseline"]);
+
+    // Act
+    let invocation = words.invocation();
+
+    // Assert
+    assert_eq!(
+        invocation,
+        Ok(Invocation {
+            manifest: PathBuf::from("Cargo.toml"),
+            json: true,
+            write_baseline: true
+        })
+    );
+}
+
+#[test]
 fn invocation_with_no_argument_checks_the_manifest_of_the_current_directory() {
     // Arrange
     let words = arguments(&[]);
@@ -68,7 +89,9 @@ fn invocation_with_no_argument_checks_the_manifest_of_the_current_directory() {
     assert_eq!(
         invocation,
         Ok(Invocation {
-            manifest: PathBuf::from("Cargo.toml")
+            manifest: PathBuf::from("Cargo.toml"),
+            json: false,
+            write_baseline: false
         })
     );
 }

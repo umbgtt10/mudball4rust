@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 pub mod arguments;
+pub mod check_run;
 pub mod cli;
 pub mod failure_text;
 pub mod invocation;

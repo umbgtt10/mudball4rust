@@ -24,6 +24,7 @@ path = "src/main.rs"
 mudball4rust-core = { workspace = true }
 serde_json = { workspace = true }
 syn = { workspace = true }
+toml = { workspace = true }
 
 [[test]]
 name = "all_tests"

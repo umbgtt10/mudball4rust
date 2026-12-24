@@ -9,4 +9,7 @@ pub enum RunFailure {
     Metadata { reason: String },
     Unreadable { path: String, reason: String },
     Unparsable { path: String, reason: String },
+    Unwritable { path: String, reason: String },
+    Config { reason: String },
+    Baseline { reason: String },
 }
