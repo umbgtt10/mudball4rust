@@ -7,5 +7,7 @@
 
 extern crate alloc;
 
+pub mod figures;
 pub mod folders;
 pub mod graph;
+pub mod shares;

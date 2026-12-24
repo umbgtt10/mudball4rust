@@ -6,15 +6,24 @@ use crate::graph::dependency_graph::DependencyGraph;
 use alloc::vec;
 use alloc::vec::Vec;
 
-// What each node of a graph reaches, itself included, with every dependency or
-// with one left out.
+// What each node reaches, itself included, following its dependencies; also
+// with one dependency left out, for the pairs that dependency alone carries.
 pub struct Reach<'a> {
     graph: &'a DependencyGraph,
+    leaving: Vec<Vec<usize>>,
 }
 
 impl<'a> Reach<'a> {
     pub fn new(graph: &'a DependencyGraph) -> Self {
-        Self { graph }
+        let leaving = graph.dependencies.iter().enumerate().fold(
+            vec![Vec::new(); graph.nodes.len()],
+            |leaving: Vec<Vec<usize>>, (index, dependency)| {
+                let mut leaving = leaving;
+                leaving[dependency.from].push(index);
+                leaving
+            },
+        );
+        Self { graph, leaving }
     }
 
     pub fn from(&self, node: usize) -> Vec<bool> {
@@ -39,13 +48,10 @@ impl<'a> Reach<'a> {
                 continue;
             }
             reached[current] = true;
-            let next = self
-                .graph
-                .dependencies
+            let next = self.leaving[current]
                 .iter()
-                .enumerate()
-                .filter(|(index, dependency)| dependency.from == current && Some(*index) != skipped)
-                .map(|(_, dependency)| dependency.to);
+                .filter(|index| Some(**index) != skipped)
+                .map(|index| self.graph.dependencies[*index].to);
             pending.extend(next);
         }
         reached
