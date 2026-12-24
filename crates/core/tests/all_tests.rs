@@ -2,5 +2,7 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
+mod figures;
 mod folders;
 mod graph;
+mod shares;
