@@ -11,6 +11,12 @@ readme = "../../README.md"
 keywords = ["dependencies", "cycles", "architecture", "static-analysis", "ci"]
 categories = ["development-tools"]
 
+autotests = false
+
 [lib]
 name = "mudball4rust"
 path = "src/lib.rs"
+
+[[test]]
+name = "all_tests"
+path = "tests/all_tests.rs"

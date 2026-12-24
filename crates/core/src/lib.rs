@@ -2,8 +2,10 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-//! The judgement behind `cargo-mudball4rust`. In development: this release
-//! reserves the name and carries no API yet.
-
 #![no_std]
 #![forbid(unsafe_code)]
+
+extern crate alloc;
+
+pub mod folders;
+pub mod graph;
