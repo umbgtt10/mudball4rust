@@ -1,0 +1,10 @@
+# The lower crate of a loop closed by a dev-dependency: refused, a folder loop
+# between the two crate folders.
+[package]
+name = "dev-loop-low"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dev-dependencies]
+dev-loop-high = { path = "../high" }

@@ -3,5 +3,61 @@
 version = 4
 
 [[package]]
+name = "cfg-loop"
+version = "0.0.0"
+
+[[package]]
 name = "clean-tree"
+version = "0.0.0"
+
+[[package]]
+name = "crate-folders-left-down"
+version = "0.0.0"
+
+[[package]]
+name = "crate-folders-left-up"
+version = "0.0.0"
+dependencies = [
+ "crate-folders-right-up",
+]
+
+[[package]]
+name = "crate-folders-right-down"
+version = "0.0.0"
+dependencies = [
+ "crate-folders-left-down",
+]
+
+[[package]]
+name = "crate-folders-right-up"
+version = "0.0.0"
+
+[[package]]
+name = "dev-loop-high"
+version = "0.0.0"
+dependencies = [
+ "dev-loop-low",
+]
+
+[[package]]
+name = "dev-loop-low"
+version = "0.0.0"
+dependencies = [
+ "dev-loop-high",
+]
+
+[[package]]
+name = "file-loop"
+version = "0.0.0"
+
+[[package]]
+name = "folder-loop"
+version = "0.0.0"
+
+[[package]]
+name = "glob-import"
+version = "0.0.0"
+
+[[package]]
+name = "parent-import"
 version = "0.0.0"

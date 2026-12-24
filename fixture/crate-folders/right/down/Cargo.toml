@@ -1,0 +1,9 @@
+# right/down depends on left/down, closing the loop between the two folders.
+[package]
+name = "crate-folders-right-down"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+crate-folders-left-down = { path = "../../left/down" }

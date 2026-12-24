@@ -3,7 +3,20 @@
 # never the repository's.
 [workspace]
 resolver = "2"
-members = ["clean-tree"]
+members = [
+    "cfg-loop",
+    "clean-tree",
+    "crate-folders/left/down",
+    "crate-folders/left/up",
+    "crate-folders/right/down",
+    "crate-folders/right/up",
+    "dev-loop/high",
+    "dev-loop/low",
+    "file-loop",
+    "folder-loop",
+    "glob-import",
+    "parent-import",
+]
 
 [workspace.package]
 version = "0.0.0"

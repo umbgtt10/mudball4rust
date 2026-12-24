@@ -1,0 +1,6 @@
+# A loop closed by a glob import: refused, the glob naming its module.
+[package]
+name = "glob-import"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true

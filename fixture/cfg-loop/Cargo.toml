@@ -1,0 +1,10 @@
+# A loop closed by an import behind a feature no build turns on: refused all
+# the same, every configuration counting.
+[package]
+name = "cfg-loop"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[features]
+never = []

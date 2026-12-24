@@ -1,0 +1,6 @@
+# Two files of one folder importing each other: refused, a folder loop.
+[package]
+name = "file-loop"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true

@@ -1,0 +1,6 @@
+# Depended on by right/down.
+[package]
+name = "crate-folders-left-down"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
