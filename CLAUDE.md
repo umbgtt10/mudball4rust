@@ -21,8 +21,8 @@ subcommand over `fixture/`, a workspace of its own holding one case each;
 `docs/DESIGN.md` is the design, proposed on 2026-12-23 and settled on
 2026-12-24 -- decisions M1 to M10 -- and `docs/PLAN.md` the slices that build
 it, each with its tests; `docs/ADRs/` holds the decisions and what forced them,
-and `docs/OPEN_POINTS.md` what is still open, M11 among it. Read them before
-changing anything.
+and `docs/OPEN_POINTS.md` what is still open -- nothing since M11 closed on
+2026-12-25, founded as octopus4rust. Read them before changing anything.
 
 ## Boundary Rule
 
