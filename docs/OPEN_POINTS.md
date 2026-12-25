@@ -4,10 +4,24 @@ What this repository still means to decide or build, and what waits on someone o
 [`DESIGN.md`](DESIGN.md), the slices that build it [`PLAN.md`](PLAN.md), and the decisions and what forced them
 [`ADRs/`](ADRs/README.md).
 
-## 1. The seams inside a file -- M11
+Nothing is open: M11, the last point, closed on 2026-12-25.
 
-**Moved here from the design's section 15 on 2026-12-24, at the owner's word.** Decisions M1 to M10 are settled; M11
-is the one still open.
+## Closed
+
+### The seams inside a file -- M11 (closed 2026-12-25)
+
+**Founded as octopus4rust, at the owner's word (2026-12-25):** crates.io `cargo-octopus4rust`, the repository
+`octopus4rust`, gated in stage 2 through serge4rust 0.3.7, between cargo-shear and mudball4rust. It took the probe's
+lesson below rather than counting components. It reads a struct holding injected collaborators -- its arms -- and,
+path by path, which arms each method writes and which it only reads; it refuses a struct whose methods write two arms
+on one path too often (its crossings) or tangle them too much (its knot, the arms each method writes beyond the
+first), at a threshold or above its baseline. Each refusal comes with moves scored by the knot they leave -- hand an arm
+out to the parts that only read it, move a pass-through onto its arm, name a reaction for a pair written together,
+split along groups of arms rarely written together, narrow a hand-off -- and `cargo octopus4rust what-if` scores any
+move before it is made. mudball4rust still points at the file, by its share of its crate's weighted figure;
+octopus4rust says what the file's owner coordinates, and how to unwind it.
+
+The point as it stood when it was moved here from the design's section 15 on 2026-12-24, at the owner's word:
 
 **The proposal.** A tool of its own that reads each file's methods, fields and calls as a graph, reads apart from
 writes, and offers its dense groups as the candidates for a split, with its own baseline and gate. mudball4rust points
@@ -34,4 +48,4 @@ hub and the part. So a seams tool useful on such a file must do more than count 
 host, and protocol B's protocol -- showing that the dense groups and the read-only functions make sense to a reader of
 each file. If they do, the tool is founded with the same skeleton, gates and rules as mudball4rust.
 
-**The owner's:** whether to found it after the probe, its name and its repository.
+**The owner's:** whether to found it after the probe, its name and its repository -- answered on 2026-12-25 above.

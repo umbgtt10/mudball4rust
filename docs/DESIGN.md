@@ -1,7 +1,7 @@
 # mudball4rust -- design
 
-- **Status:** Settled. Section 3 is the owner's; decisions M1 to M10 (section 15) are settled; M11, the one still
-  open, is in [`OPEN_POINTS.md`](OPEN_POINTS.md). The plan is [`PLAN.md`](PLAN.md).
+- **Status:** Settled. Section 3 is the owner's; decisions M1 to M10 (section 15) are settled; M11 closed on
+  2026-12-25, founded as octopus4rust ([`OPEN_POINTS.md`](OPEN_POINTS.md)). The plan is [`PLAN.md`](PLAN.md).
 - **Date:** 2026-12-23; amended 2026-12-24
 
 ## 1. What it guards against
@@ -278,8 +278,8 @@ protocol A's hub, 117 of its crate's 319 functions -- but not where to split it.
 file: which methods read or write which fields and call which other methods. Groups of methods sharing no field and no
 call are the file's seams, as LCOM4 counts cohesion: the connected components of that graph. It answers another
 question -- does this file hold one thing? -- over another graph, with another verdict, a split rather than a refused
-import; so it is proposed as a tool of its own (M11), and the agent's loop of section 13 runs under it as under every
-other gate. The weighted figure assumes the worst of every file; a split along a real seam is what lowers it.
+import; so it is proposed as a tool of its own (M11, founded on 2026-12-25 as octopus4rust), and the agent's loop of
+section 13 runs under it as under every other gate. The weighted figure assumes the worst of every file; a split along a real seam is what lowers it.
 
 **Connected components alone do not find the hub's seams.** Read by a probe from protocol A's hub after its
 restructuring: 117 functions over nine fields, one per sub-protocol's door. Its methods form one component of 114,
@@ -464,8 +464,9 @@ The family's shape: a technology-free core and a shell.
   figure over files and the folder-aware one reported (section 10,
   [ADR-AFileCountsAsItsFunctions](ADRs/ADR-AFileCountsAsItsFunctions.md)). **Settled by the owner, 2026-12-24;** it
   amends M3 and ADR-NccdRanksTheDags on which figure is gated.
-- **M11. The seams inside a file, a tool of its own** (section 10): open, and moved to
-  [`OPEN_POINTS.md`](OPEN_POINTS.md) on 2026-12-24, at the owner's word, with the probe that must come first.
+- **M11. The seams inside a file, a tool of its own** (section 10): moved to [`OPEN_POINTS.md`](OPEN_POINTS.md) on
+  2026-12-24, at the owner's word, with the probe that must come first; closed there on 2026-12-25, founded as
+  octopus4rust.
 
 ## 16. How it is built
 
@@ -483,5 +484,5 @@ Slices, each gated on its own; [`PLAN.md`](PLAN.md) holds each slice's tests.
 
 - **Declared direction rules beyond the folder tree** -- grout4rust's, where the family's design rules live.
 - **A drawing of each folder's DAG** (Graphviz or Mermaid).
-- **The seams inside a file:** M11's tool, in [`OPEN_POINTS.md`](OPEN_POINTS.md).
+- **The seams inside a file:** M11's tool, octopus4rust ([`OPEN_POINTS.md`](OPEN_POINTS.md)).
 - **Declared rules between crates:** the boundary gates hold them.
