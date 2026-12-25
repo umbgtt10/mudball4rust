@@ -1,0 +1,26 @@
+{
+  "figures": [
+    {
+      "nccd": 2.1150640966611407,
+      "scope": "mudball4rust-core"
+    },
+    {
+      "nccd": 3.1899413562295567,
+      "scope": "cargo-mudball4rust"
+    },
+    {
+      "nccd": 1.99813982614796,
+      "scope": "validation"
+    },
+    {
+      "nccd": 0.0,
+      "scope": "xtask"
+    },
+    {
+      "nccd": 26.72631492634439,
+      "scope": "workspace"
+    }
+  ],
+  "findings": [],
+  "version": 1
+}
