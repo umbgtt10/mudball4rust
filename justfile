@@ -28,8 +28,8 @@ stage1:
     cargo clippy --workspace --all-targets -- -D warnings
     cargo test --workspace
 
-# House rules, dependencies used, the technology-free core, duplication, CRAP,
-# coverage, mirrored tests, file risk and the dependencies' advisories, in that
-# order: see xtask/src/main.rs.
+# House rules, dependencies used, the dependency DAG, the technology-free core,
+# duplication, CRAP, coverage, mirrored tests, file risk and the dependencies'
+# advisories, in that order: see xtask/src/main.rs.
 stage2:
     cargo xtask stage2
